@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ARE PA">
+<meta name="color-scheme" content="light dark">
+<title>ARE PA Practice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#2f5fd0">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--text:#1f1f1c;--sub:#66655f;--line:#d9d7cf;--accent:#2f5fd0;--onacc:#fff;--ok:#1b6f3f;--okbg:#e2f2e8;--bad:#a8281f;--badbg:#fbe8e5;--warn:#7a4f00;--warnbg:#fff0cf;--slab:#8d8d8d}
+@media (prefers-color-scheme:dark){:root{--bg:#131312;--card:#1e1e1c;--text:#f1f0ea;--sub:#a5a39b;--line:#3b3a36;--accent:#86a9ff;--onacc:#0b1530;--ok:#74d79f;--okbg:#16301f;--bad:#ff958c;--badbg:#3a1c19;--warn:#ffcf70;--warnbg:#3a2d0e;--slab:#a0a0a0}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{max-width:640px;margin:0 auto;padding:14px 16px 60px}
+h1{font-size:24px;margin:8px 0 2px}h2{font-size:19px;margin:22px 0 8px}
+p{margin:8px 0}.sub{color:var(--sub);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.btn{display:block;width:100%;min-height:52px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:17px;margin:8px 0;text-align:center;cursor:pointer}
+.btn:active{opacity:.7}
+.pri{background:var(--accent);color:var(--onacc);border-color:var(--accent);font-weight:600}
+.ghost{background:transparent}
+.link{background:none;border:0;color:var(--accent);font:inherit;padding:8px 0;cursor:pointer}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.prog{color:var(--sub);font-size:15px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--accent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tag{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--text)}
+.tag.warn{background:var(--warnbg);color:var(--warn);font-weight:600}
+.scen{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:16px}
+.scen b{display:block;margin-bottom:4px}
+.q{font-size:19px;line-height:1.4;margin:10px 0 12px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:52px;padding:12px 14px;margin:8px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.opt .k{flex:0 0 26px;height:26px;border:1.5px solid var(--sub);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);margin-top:1px}
+.opt.ms .k{border-radius:6px}
+.opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.opt.sel .k{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .k{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+.hintbox{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:16px}
+.fb{border-radius:12px;padding:12px 16px;margin:14px 0;border:1.5px solid}
+.fb.c{background:var(--okbg);border-color:var(--ok)}.fb.w{background:var(--badbg);border-color:var(--bad)}.fb.p{background:var(--warnbg);border-color:var(--warn)}
+.fb b{font-size:18px}.fb .note{font-size:15px;color:var(--sub);margin-top:6px}
+.msg{color:var(--bad);font-size:15px;min-height:22px;margin:4px 0}
+input.num{width:100%;font-size:20px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);margin:6px 0}
+.unit{color:var(--sub);font-size:15px}
+.pool{display:flex;flex-direction:column}
+.ord{display:flex;gap:10px;align-items:center}
+.ord .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.mrow{margin:12px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.mrow .it{font-weight:600;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0 4px;font-size:15px}.legend div{margin:3px 0}.legend b{display:inline-block;width:22px}
+.chip.l{min-width:48px;text-align:center;font-weight:600}
+.chip.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.chip.ok{border-color:var(--ok);background:var(--okbg)}.chip.bad{border-color:var(--bad);background:var(--badbg)}
+.hot svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.hot .t{fill:var(--text);font-size:12px}.hot .t.s{font-size:11px}.hot .t.big{font-size:22px;font-weight:700}
+.hot .r{stroke:var(--text);stroke-width:1.2}
+.hot .f-brick{fill:#c97b63}.hot .f-ins{fill:#e8d36a}.hot .f-cmu{fill:#b6b6ae}.hot .f-gyp{fill:var(--card)}.hot .f-slab{fill:var(--slab)}.hot .f-cand{fill:color-mix(in srgb,var(--accent) 30%,transparent)}.hot .f-lot{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.hot .grid{stroke:var(--line);stroke-width:.7}
+.hot .hs{cursor:pointer}
+.hot .hs.sel .r{stroke:var(--accent);stroke-width:4}
+.hot .hs.ok .r{stroke:var(--ok);stroke-width:4}.hot .hs.bad .r{stroke:var(--bad);stroke-width:4}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg .opt{flex:1 1 45%;min-height:48px;justify-content:center;margin:4px 0}
+.modes .opt{flex-direction:column;gap:2px}.modes .opt small{color:var(--sub);font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:26px}.stat span{font-size:13px;color:var(--sub)}
+.trow{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.trow small{color:var(--sub)}
+.pill{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.f{background:var(--warnbg);color:var(--warn);font-weight:600}.pill.g{background:var(--okbg);color:var(--ok)}.pill.n{background:var(--line);color:var(--sub)}
+textarea.exp{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const DOM = {
+  ENV: 'Environmental conditions and context',
+  COD: 'Codes and regulations',
+  REQ: 'Client and project requirements'
+};
+
+const SEED_FLAGGED = [
+  'FAR area exclusions', 'Exit access travel distance', 'Soil borings and SPT',
+  'Accessible route width and passing spaces', 'Egress width by capacity factor',
+  'Daylighting light shelves', 'Occupancy classification', 'NFPA sprinkler standards',
+  'Hydrologic soil groups', 'Planned unit development', 'Wetlands and Section 404',
+  'Egress components', 'ADA reach ranges', 'Liquefaction', 'Embodied carbon',
+  'LCCA discount rate', 'Transfer of development rights', 'Radon mitigation',
+  'Acoustic ratings', 'Vapor retarder placement', 'Accessible door clear width',
+  'Energy Use Intensity', 'Rentable area'
+];
+
+const MC = (topic, domain, q, opts, ans, exp, flag, hint) =>
+  ({ type: 'mc', topic, domain, q, opts, ans, exp, flag: flag || '', hint: hint || '' });
+const MS = (topic, domain, q, opts, ans, exp, flag, hint) =>
+  ({ type: 'ms', topic, domain, q, opts, ans, pick: ans.length, exp, flag: flag || '', hint: hint || '' });
+const NU = (topic, domain, q, ans, tol, unit, exp, flag, hint) =>
+  ({ type: 'num', topic, domain, q, ans, tol, unit, exp, flag: flag || '', hint: hint || '' });
+const OR = (topic, domain, q, items, exp, flag, hint) =>
+  ({ type: 'order', topic, domain, q, items, exp, flag: flag || '', hint: hint || '' });
+const MT = (topic, domain, q, cats, items, exp, flag, hint) =>
+  ({ type: 'match', topic, domain, q, cats, items, exp, flag: flag || '', hint: hint || '' });
+const HS = (topic, domain, q, svg, regions, ans, exp, flag, hint) =>
+  ({ type: 'hot', topic, domain, q, svg, regions, ans, exp, flag: flag || '', hint: hint || '' });
+const CS = (topic, domain, title, scenario, subs) =>
+  ({ type: 'case', topic, domain, title, scenario, subs });
+
+/* ---------- SVG helpers for hotspot questions ---------- */
+const svgWall = `<svg viewBox="0 0 320 252" role="img" aria-label="Wall section at a concrete balcony slab">
+<text class="t" x="14" y="14">Exterior</text><text class="t" x="176" y="14">Interior</text>
+<g class="hs" data-id="brick"><rect class="r f-brick" x="50" y="22" width="30" height="188"/></g>
+<g class="hs" data-id="ins"><rect class="r f-ins" x="80" y="22" width="40" height="73"/><rect class="r f-ins" x="80" y="125" width="40" height="85"/></g>
+<g class="hs" data-id="cmu"><rect class="r f-cmu" x="120" y="22" width="40" height="73"/><rect class="r f-cmu" x="120" y="125" width="40" height="85"/></g>
+<g class="hs" data-id="gyp"><rect class="r f-gyp" x="160" y="22" width="10" height="73"/><rect class="r f-gyp" x="160" y="125" width="10" height="85"/></g>
+<g class="hs" data-id="slab"><rect class="r f-slab" x="14" y="95" width="176" height="30"/><text x="102" y="114" text-anchor="middle" style="fill:#111;font-size:11px">Concrete slab</text></g>
+<text class="t s" x="65" y="226" text-anchor="middle">Brick</text>
+<text class="t s" x="100" y="242" text-anchor="middle">Insulation</text>
+<text class="t s" x="140" y="226" text-anchor="middle">CMU</text>
+<text class="t s" x="166" y="242" text-anchor="start">Gypsum</text>
+</svg>`;
+
+function buildSitePlan() {
+  const SC = 0.9;                       // px per foot; each grid square is 10 ft
+  const cands = [
+    ['A', 5, 40, 55, 120],
+    ['B', 20, 35, 90, 135],
+    ['C', 30, 65, 100, 150],
+    ['D', 55, 40, 115, 110]
+  ];
+  let out = '';
+  cands.forEach((c, i) => {
+    const ox = 12 + (i % 2) * 142, oy = 22 + Math.floor(i / 2) * 172;
+    let g = '';
+    for (let x = 0; x <= 120; x += 10) g += `<line class="grid" x1="${ox + x * SC}" y1="${oy}" x2="${ox + x * SC}" y2="${oy + 160 * SC}"/>`;
+    for (let y = 0; y <= 160; y += 10) g += `<line class="grid" x1="${ox}" y1="${oy + y * SC}" x2="${ox + 120 * SC}" y2="${oy + y * SC}"/>`;
+    out += `<g class="hs" data-id="${c[0]}"><rect class="r f-lot" x="${ox - 6}" y="${oy - 18}" width="${120 * SC + 12}" height="${160 * SC + 28}" rx="6"/>` +
+      g + `<rect x="${ox}" y="${oy}" width="${120 * SC}" height="${160 * SC}" fill="none" stroke="currentColor" stroke-width="2"/>` +
+      `<rect class="f-cand" x="${ox + c[1] * SC}" y="${oy + c[2] * SC}" width="${(c[3] - c[1]) * SC}" height="${(c[4] - c[2]) * SC}" stroke="currentColor" stroke-width="1.5"/>` +
+      `<text class="t big" x="${ox + 4}" y="${oy - 4}">${c[0]}</text></g>`;
+  });
+  return `<svg viewBox="0 0 290 376" role="img" aria-label="Four lots, each with a candidate building footprint">${out}
+<text class="t s" x="145" y="357" text-anchor="middle">Rear of each lot is at the top, street at the bottom.</text><text class="t s" x="145" y="370" text-anchor="middle">One grid square = 10 ft.</text></svg>`;
+}
+
+const svgEgress = `<svg viewBox="0 0 330 150" role="img" aria-label="Egress path diagram">
+<g class="hs" data-id="office"><rect class="r f-gyp" x="4" y="35" width="72" height="80"/><text class="t s" x="40" y="72" text-anchor="middle">Open</text><text class="t s" x="40" y="88" text-anchor="middle">office</text></g>
+<g class="hs" data-id="corr"><rect class="r f-gyp" x="88" y="35" width="72" height="80"/><text class="t s" x="124" y="72" text-anchor="middle">Corridor</text><text class="t s" x="124" y="88" text-anchor="middle">to stair</text></g>
+<g class="hs" data-id="stair"><rect class="r f-gyp" x="172" y="35" width="72" height="80"/><text class="t s" x="208" y="66" text-anchor="middle">Enclosed</text><text class="t s" x="208" y="80" text-anchor="middle">fire-rated</text><text class="t s" x="208" y="94" text-anchor="middle">stair</text></g>
+<g class="hs" data-id="walk"><rect class="r f-gyp" x="256" y="35" width="72" height="80"/><text class="t s" x="292" y="66" text-anchor="middle">Exterior</text><text class="t s" x="292" y="80" text-anchor="middle">walkway to</text><text class="t s" x="292" y="94" text-anchor="middle">the street</text></g>
+<text class="t s" x="165" y="140" text-anchor="middle">Direction of travel: left to right</text>
+</svg>`;
+
+/* ---------- Static questions ---------- */
+const STATIC = [
+  /* ===== Environmental conditions and context ===== */
+  MC('Soil borings and SPT', 'ENV',
+    `A boring log for a sandy site shows SPT N-values of 3 at 5 ft, 5 at 10 ft, and 40 at 30 ft. Which conclusion is best supported?`,
+    [`The soils are uniformly dense and suitable for shallow footings`,
+     `Upper soils are loose and weak and the dense soil is much deeper, so consider deep foundations or ground improvement`,
+     `The site has high organic content and must be excavated to bedrock`,
+     `The N-values show the water table is below 30 ft`], 1,
+    `Higher N-values mean denser or stiffer soil. An N of 3 to 5 in sand is very loose to loose, and 40 is dense. Shallow footings on loose upper soil risk excessive settlement, so a geotechnical engineer would likely recommend piles, piers, or ground improvement. N-values do not directly locate the water table.`,
+    '', `The Standard Penetration Test counts hammer blows to drive a sampler. More blows means denser soil.`),
+  MC('Hydrologic soil groups', 'ENV',
+    `Site soils are mapped as hydrologic soil group D. What should the design team expect for stormwater?`,
+    [`High infiltration, so infiltration trenches will work well`,
+     `Low infiltration and high runoff, so infiltration-based practices will perform poorly`,
+     `Soils that drain like clean gravel`,
+     `No runoff, because the soil absorbs all rainfall`], 1,
+    `Groups run from A (sand and gravel: high infiltration, low runoff) to D (clays and shallow-bedrock soils: very low infiltration, high runoff). Plan for more detention and do not rely on infiltration.`),
+  MC('Liquefaction', 'ENV',
+    `A seismically active site has 20 ft of loose, saturated fine sand over bedrock, with groundwater 4 ft below grade. What is the primary geotechnical concern?`,
+    [`Frost heave`, `Liquefaction during strong shaking`, `Expansive soil swelling`, `Karst sinkholes`], 1,
+    `Strong shaking can make loose, saturated granular soil lose strength and behave like a liquid. Dense gravel, stiff clay, and rock are not prone to it.`),
+  MS('Site analysis scope', 'ENV',
+    `Select the THREE items that belong in the site analysis for a new building.`,
+    [`Prevailing wind direction and solar orientation`, `Locations and capacities of existing utilities`,
+     `The client's preferred interior finish palette`, `Topography and drainage patterns`, `Furniture vendor lead times`],
+    [0, 1, 3],
+    `Site analysis documents physical and contextual conditions: climate, utilities, topography, drainage, access, and zoning. Interior finishes and furniture lead times belong to later phases.`),
+  MC('Wetlands and Section 404', 'ENV',
+    `A wetland delineation shows jurisdictional wetlands along the rear 40% of a lot. What is the best early action?`,
+    [`Fill the wetland first, then apply for permits`,
+     `Identify required buffers and permits (federal Section 404 plus state or local) and test-fit the program outside them`,
+     `Ignore the wetland if the building footprint does not touch it`,
+     `Ask the contractor to decide during construction`], 1,
+    `Wetland areas and their buffers reduce the buildable area, and fill requires permits. The U.S. Army Corps of Engineers issues Section 404 permits with EPA oversight, and states and towns often add their own rules. Settle this during site analysis, before design commits to a footprint.`,
+    `buffers and permit thresholds vary by jurisdiction`),
+  MC('Flood zones', 'ENV',
+    `A new residential building is in a FEMA Zone AE with a base flood elevation (BFE) of 10.0 ft. The local ordinance requires 2 ft of freeboard for the lowest floor. What is the minimum lowest-floor elevation?`,
+    [`8.0 ft`, `10.0 ft`, `12.0 ft`, `14.0 ft`], 2,
+    `Freeboard is added on top of the BFE: 10.0 + 2.0 = 12.0 ft. Federal rules require elevation to at least the BFE for new residential buildings in a Special Flood Hazard Area, and local ordinances often add freeboard.`,
+    `freeboard is set by the local ordinance`),
+  MC('Daylighting light shelves', 'ENV',
+    `A deep south-facing classroom has glare at the windows and a dark rear wall. Which single strategy best addresses both?`,
+    [`A light shelf with a reflective, higher ceiling`, `Darker finishes at the window wall`,
+     `A lower ceiling over the window wall`, `More glazing at a lower sill height`], 0,
+    `A light shelf shades the view glazing, which cuts glare, and bounces daylight onto the ceiling and deeper into the room. A higher, reflective ceiling improves the effect.`),
+  MC('Vapor retarder placement', 'ENV',
+    `In a heating-dominated climate, where does a vapor retarder normally go in a framed wall?`,
+    [`On the exterior face of the sheathing`, `On the warm-in-winter (interior) side of the insulation`,
+     `On both faces of the wall`, `Nowhere; vapor control is never needed in cold climates`], 1,
+    `In winter, water vapor drives from the warm, humid interior toward the cold exterior. A retarder on the warm side limits vapor reaching cold surfaces where it could condense.`,
+    `requirements depend on climate zone and assembly; check the code`),
+  MC('Energy Use Intensity', 'ENV',
+    `Building A uses 3,000,000 kBtu/yr and has 100,000 sf. Building B uses 1,500,000 kBtu/yr and has 30,000 sf. Which statement is correct?`,
+    [`B has the lower EUI because it uses less total energy`, `A has the lower EUI: 30 versus 50 kBtu/sf/yr`,
+     `Both have the same EUI`, `EUI cannot be compared across buildings`], 1,
+    `EUI is annual energy per square foot: A = 3,000,000 / 100,000 = 30; B = 1,500,000 / 30,000 = 50. EUI exists so buildings of different sizes can be compared.`),
+  MC('Embodied carbon', 'ENV',
+    `A project has cut operational energy use by 60% through efficiency and renewables. Which move now offers the largest additional lifetime carbon reduction?`,
+    [`Add a second layer of interior finishes`,
+     `Reduce embodied carbon by reusing existing structure and specifying lower-carbon materials`,
+     `Increase the glazing ratio`, `Widen the thermostat deadband only`], 1,
+    `As operating emissions fall, embodied carbon (materials, manufacturing, construction) becomes a larger share of whole-life carbon. Reuse and lower-carbon materials attack it directly.`),
+  MC('LCCA discount rate', 'REQ',
+    `An LCCA shows Option B (higher first cost, lower operating cost) beating Option A at a 3% discount rate but losing at 8%. What explains the change?`,
+    [`Higher discount rates reduce the present value of future savings`, `Higher discount rates raise first costs`,
+     `The study period shortened automatically`, `Operating costs inflate faster at 8%`], 0,
+    `A higher discount rate shrinks the present value of savings that arrive years from now, so options with higher first cost and lower operating cost look less attractive.`),
+  MC('Acoustic ratings', 'ENV',
+    `Residents of a new condominium complain about footfall noise from the unit above. Which rating should the floor-ceiling assembly specification have addressed?`,
+    [`STC`, `NRC`, `IIC`, `SHGC`], 2,
+    `IIC (Impact Insulation Class) rates how well a floor-ceiling assembly isolates impact noise. STC rates airborne sound, NRC rates absorption, and SHGC is a glazing property.`),
+  MS('Acoustic ratings', 'ENV',
+    `Select the TWO ratings that describe airborne sound isolation.`,
+    [`STC`, `IIC`, `OITC`, `NRC`], [0, 2],
+    `STC rates airborne isolation between interior spaces. OITC rates outdoor-to-indoor isolation, such as traffic or aircraft noise. IIC rates impact sound, and NRC rates absorption.`),
+  MC('Radon mitigation', 'ENV',
+    `Radon readings are high at a slab-on-grade site. Which is the standard mitigation approach?`,
+    [`Sub-slab depressurization with a vent pipe terminating above the roof`, `Adding operable skylights`,
+     `Coating the slab with a vapor-permeable paint`, `Increasing the footing depth`], 0,
+    `A sub-slab depressurization system draws soil gas from beneath the slab and vents it above the roof, so it does not enter the building. Sealing slab penetrations supports it.`),
+  MC('Solar exposure', 'ENV',
+    `At about 42 degrees north latitude, which surfaces receive the greatest summer solar heat load?`,
+    [`North walls and the roof`, `The roof and the east and west walls`, `Only south walls`, `Interior partitions`], 1,
+    `In summer the midday sun is high, so horizontal surfaces get the most radiation, and low morning and afternoon sun hits the east and west walls. A high summer sun on a south wall is easy to block with overhangs.`),
+  MC('Shading strategies', 'ENV',
+    `Which shading approach works best on a west-facing facade?`,
+    [`A fixed horizontal overhang`, `Vertical fins or operable exterior shading`, `No shading, because the sun is high`, `An interior light shelf only`], 1,
+    `Afternoon sun in the west is low in the sky, so horizontal overhangs block very little of it. Vertical fins and operable exterior shading work better on east and west facades.`),
+  MC('Glazing performance', 'ENV',
+    `For a cooling-dominated climate, which glazing combination best admits daylight while limiting solar heat?`,
+    [`High SHGC, high VT`, `Low SHGC, high VT`, `Low SHGC, low VT`, `High U-factor, high SHGC`], 1,
+    `VT (visible transmittance) measures daylight admitted and SHGC measures solar heat admitted. Low SHGC with high VT gives the best light-to-heat ratio.`),
+  MC('Environmental site assessments', 'ENV',
+    `A Phase I ESA identifies a recognized environmental condition (REC) from a former dry cleaner on the site. What typically happens next?`,
+    [`Proceed with design; no further action`, `A Phase II investigation with soil and groundwater sampling`,
+     `Immediate demolition of adjacent buildings`, `A traffic study`], 1,
+    `Phase I is non-invasive: records review, site visit, and interviews. If it finds a REC, Phase II adds sampling and testing to confirm whether contamination exists.`),
+  MC('Reading contours', 'ENV',
+    `Contour lines on a grading plan are bunched closely together along the south edge of the site. What does this indicate?`,
+    [`Flat ground`, `A steep slope`, `A wetland`, `A property line`], 1,
+    `Contours show equal elevations. The closer together they are, the faster the ground rises or falls over a short distance, which means a steeper slope.`),
+  MC('Historic preservation treatments', 'REQ',
+    `A developer converts a 1910 mill to apartments, keeping its historic character while adding compatible new openings. Which treatment is this?`,
+    [`Preservation`, `Rehabilitation`, `Restoration`, `Reconstruction`], 1,
+    `Rehabilitation allows a compatible new use and alterations while keeping features that convey the property's historic character. Restoration returns it to a particular period, preservation maintains it as is, and reconstruction recreates a lost building.`),
+  MC('Site utilities', 'ENV',
+    `Which utility is typically gravity-fed and therefore constrains site grading and building placement the most?`,
+    [`Electric service`, `Sanitary sewer`, `Telecommunications`, `Natural gas`], 1,
+    `Sanitary sewers rely on gravity flow at a minimum slope, so the invert elevation of the municipal main and the required pipe slope can control building and floor elevations.`),
+  MC('Urban heat island', 'ENV',
+    `Which strategy most directly reduces the urban heat island effect from a low-slope roof?`,
+    [`A high-SRI (cool) roof membrane`, `Dark gravel ballast`, `Larger rooftop mechanical units`, `A darker parapet`], 0,
+    `Solar Reflectance Index (SRI) combines reflectance and emittance. High-SRI roofs reflect sunlight and stay cooler, reducing heat released to the surrounding air.`),
+
+  /* ===== Codes and regulations ===== */
+  MC('Exit access travel distance', 'COD',
+    `The longest exit access path in a fully sprinklered (NFPA 13) Group B building is 280 ft. Using typical IBC limits, what is the result?`,
+    [`Compliant; the limit is 300 ft`, `Not compliant; the limit is 200 ft`, `Compliant only if the building is unsprinklered`, `Not compliant; the limit is 250 ft`], 0,
+    `For Group B the IBC allows 200 ft of travel without sprinklers and 300 ft with an NFPA 13 sprinkler system. 280 ft is within 300 ft.`,
+    `IBC travel distance table`, `Group B: 200 ft unsprinklered, 300 ft sprinklered.`),
+  MC('Egress width by capacity factor', 'COD',
+    `A stair serves 400 occupants. What is the minimum stair width using the standard IBC capacity factor for stairways, with no reductions?`,
+    [`80 in`, `120 in`, `160 in`, `200 in`], 1,
+    `Required width = occupants x capacity factor. The standard stairway factor is 0.3 in per occupant: 400 x 0.3 = 120 in. Other egress components use 0.2 in per occupant, and reduced factors can apply in some sprinklered buildings.`,
+    `IBC capacity factors; reductions apply in some sprinklered buildings`, `Stairs 0.3 in per person; other components 0.2 in per person.`),
+  MC('Egress components', 'COD',
+    `Which sequence lists the three parts of the means of egress in order from an occupied room to the public way?`,
+    [`Exit, exit access, exit discharge`, `Exit access, exit, exit discharge`, `Exit discharge, exit, exit access`, `Exit access, exit discharge, exit`], 1,
+    `Exit access leads from any occupied point to an exit. The exit is the protected portion, such as an enclosed stair. The exit discharge leads from the exit to the public way.`),
+  MS('Egress components', 'COD',
+    `Select the TWO elements that are an EXIT in code terms (not exit access or exit discharge).`,
+    [`An enclosed interior exit stair`, `An open corridor serving offices`, `An exterior exit door at grade`, `The path from the building to the sidewalk`],
+    [0, 2],
+    `Exits are the protected portion of the means of egress: enclosed exit stairs, exit passageways, horizontal exits, and exterior exit doors. The corridor is exit access, and the path to the sidewalk is exit discharge.`),
+  MC('Accessible route width and passing spaces', 'COD',
+    `A new accessible route is 48 in wide for 600 ft with no wider spaces. What additional ADA provision applies?`,
+    [`None; 48 in exceeds the 36 in minimum`, `Passing spaces at intervals of no more than 200 ft`, `A second accessible route`, `Handrails on both sides`], 1,
+    `The minimum clear width is 36 in. Where the clear width is less than 60 in, passing spaces of at least 60 in x 60 in are required at intervals of no more than 200 ft.`,
+    `ADA accessible route clear width and passing spaces`),
+  MC('Ramps', 'COD',
+    `An accessible route climbs 5 ft over an 80 ft length. How must it be treated?`,
+    [`As a walking surface, because it is under 8.33%`, `As a ramp, which needs landings and handrails`, `As a curb ramp only`, `It cannot be accessible`], 1,
+    `Slope = 5 / 80 = 6.25%, which is steeper than 1:20 (5%), so it is a ramp. Ramp rules include a maximum slope of 1:12, 60 in landings, handrails when the rise exceeds 6 in, and no more than 30 in of rise per run.`,
+    `ADA ramp provisions`),
+  MC('ADA reach ranges', 'COD',
+    `A thermostat in an accessible office has its controls 55 in above the floor on an unobstructed wall. What is the result?`,
+    [`Compliant; 55 in is within reach`, `Non-compliant; operable parts must be between 15 in and 48 in above the floor`,
+     `Compliant if the room is under 500 sf`, `Non-compliant; controls must be below 36 in`], 1,
+    `Unobstructed forward and side reach ranges for operable parts are 15 in minimum to 48 in maximum above the floor. 55 in is too high.`,
+    `ADA reach range heights`),
+  MC('Accessible door clear width', 'COD',
+    `An existing swinging door on an accessible route has a 30 in clear opening, measured with the door open 90 degrees. What is the result?`,
+    [`Compliant`, `Non-compliant; at least 32 in clear is required`, `Non-compliant; at least 36 in clear is required`, `Compliant if the door is fire-rated`], 1,
+    `The ADA requires at least 32 in of clear width, measured between the face of the door and the stop with the door open 90 degrees. A standard 36 in door leaf usually provides this.`,
+    `ADA door clear width`),
+  MC('Door maneuvering clearance', 'COD',
+    `For a swinging door approached from the front on the pull side, how much maneuvering clearance is required beside the latch side?`,
+    [`0 in`, `12 in`, `18 in`, `24 in`], 2,
+    `On the pull side with a front approach, the ADA requires 18 in of clearance beyond the latch side, with the clearance extending 60 in out from the door.`,
+    `ADA maneuvering clearance table`),
+  MC('FAR area exclusions', 'COD',
+    `Zoning limits FAR to 3.0 on a 10,000 sf lot and excludes below-grade parking and rooftop mechanical space. The design has 28,000 sf above grade, 8,000 sf of below-grade parking, and 1,500 sf of rooftop mechanical. What is the result?`,
+    [`Exceeds the limit by 7,500 sf`, `Complies, with 2,000 sf remaining`, `Complies, with 500 sf remaining`, `Exceeds the limit by 1,500 sf`], 1,
+    `Maximum area = 10,000 x 3.0 = 30,000 sf. Only the 28,000 sf above grade counts, leaving 2,000 sf. Counting everything (37,500 sf) is the trap.`,
+    `exclusions vary by local ordinance`),
+  MC('Occupancy classification', 'COD',
+    `A building has a 120-seat restaurant on the ground floor and offices above. Which IBC occupancy groups apply?`,
+    [`A-2 and B`, `B only`, `M and B`, `A-3 and R-2`], 0,
+    `Restaurants are Group A-2 (assembly with food and drink) and offices are Group B (business).`,
+    `IBC occupancy definitions`),
+  MC('Number of exits', 'COD',
+    `A story has an occupant load of 1,150. Using the standard IBC thresholds, what is the minimum number of exits?`,
+    [`2`, `3`, `4`, `5`], 2,
+    `The IBC requires 2 exits for 1 to 500 occupants, 3 for 501 to 1,000, and 4 for more than 1,000.`,
+    `IBC minimum number of exits table`),
+  MC('Exit separation', 'COD',
+    `Two exit doors serve an area with a 120 ft maximum overall diagonal in a building sprinklered throughout. What is the minimum separation?`,
+    [`40 ft`, `60 ft`, `80 ft`, `120 ft`], 0,
+    `Exits must be separated by at least one-half of the maximum overall diagonal (60 ft). In a building sprinklered throughout, the minimum drops to one-third: 120 / 3 = 40 ft.`,
+    `IBC exit separation and the sprinkler exception`, `Half the diagonal, or one-third if sprinklered throughout.`),
+  MC('Exit enclosure rating', 'COD',
+    `An interior exit stair connects 3 stories. What fire-resistance rating does the IBC typically require for the enclosure?`,
+    [`No rating`, `1 hour`, `2 hours`, `3 hours`], 1,
+    `Exit enclosures typically need a 1-hour rating when they connect fewer than four stories and 2 hours when they connect four or more.`,
+    `IBC exit enclosure ratings`),
+  MC('Dead-end corridors', 'COD',
+    `A dead-end corridor in a Group B building sprinklered throughout is 40 ft long. What is the result?`,
+    [`Compliant; the limit is 50 ft`, `Not compliant; the limit is 20 ft`, `Not compliant; the limit is 35 ft`, `Compliant only with a smoke barrier`], 0,
+    `Dead ends are generally limited to 20 ft, but the limit is 50 ft in Group B (and several other groups) when the building is sprinklered throughout.`,
+    `IBC dead-end corridor limits`),
+  MC('Construction types', 'COD',
+    `A wood-framed building, including wood exterior walls, with no fire-resistance rating required for structural elements is typically which IBC construction type?`,
+    [`Type IIB`, `Type IIIB`, `Type VB`, `Type IB`], 2,
+    `Type V allows combustible materials for all building elements. The B designation means no fire-resistance rating is required for structural members. Types I and II are noncombustible, and Type III has noncombustible exterior walls.`,
+    `IBC construction type definitions`),
+  MS('Allowable building area', 'COD',
+    `Select the TWO changes that can increase allowable building area under the IBC.`,
+    [`Adding open frontage around the building`, `Installing an NFPA 13 automatic sprinkler system`, `Increasing the occupant load`, `Using a more combustible construction type`],
+    [0, 1],
+    `The IBC allows area increases for open frontage on public ways and for automatic sprinkler protection. A more combustible construction type lowers allowable area.`,
+    `IBC allowable area increases`),
+  MC('Mixed occupancies', 'COD',
+    `A designer wants each occupancy in a mixed-use building to follow only its own limits. Which approach allows this?`,
+    [`Nonseparated occupancies`, `Separated occupancies, with required fire barriers or horizontal assemblies`, `Accessory occupancies only`, `Incidental uses only`], 1,
+    `In the separated approach, fire-resistance-rated separations let each occupancy comply with its own requirements, using area ratios. In the nonseparated approach, the most restrictive requirements apply to the whole building.`),
+  MC('Fair Housing and ADA', 'COD',
+    `A new 16-unit private apartment building has an elevator and a leasing office. Which statement is correct?`,
+    [`Only the ADA applies, to all units`, `The Fair Housing Act covers the dwelling units, and ADA Title III covers the leasing office`,
+     `Neither applies to private buildings`, `Only the Architectural Barriers Act applies`], 1,
+    `The Fair Housing Act's design and construction requirements cover multifamily buildings of four or more units, and in a building with an elevator that includes all units. Public-facing spaces such as a leasing office fall under ADA Title III.`,
+    `FHA coverage thresholds`),
+  MC('Code adoption', 'COD',
+    `Which code edition governs a project?`,
+    [`The newest ICC edition published`, `The edition and amendments adopted by the authority having jurisdiction`, `The edition the architect prefers`, `The edition the owner's lender names`], 1,
+    `The AHJ adopts a specific edition with local amendments. For example, Massachusetts uses its own state building code (780 CMR), which is based on the IBC with amendments. Always confirm the adopted edition for the project.`,
+    `confirm the currently adopted edition and amendments`),
+  MC('Zoning relief', 'COD',
+    `A client wants a use that is not permitted by right but is listed as allowed with conditions in the district. What is the typical path?`,
+    [`Variance`, `Special or conditional use permit`, `Rezoning of the district`, `Claiming nonconforming status`], 1,
+    `Special (conditional) use permits allow listed uses when conditions are met. Variances relieve dimensional standards because of hardship, and rezoning changes the district itself.`),
+  MC('Zoning relief', 'COD',
+    `An irregular lot cannot meet a 25 ft front setback without losing most of its buildable area. What relief is typical?`,
+    [`A variance from the zoning board of appeals`, `A conditional use permit`, `A rezoning of the neighborhood`, `A transfer of development rights`], 0,
+    `A variance grants relief from a dimensional standard when unique site conditions create a hardship.`),
+  MC('Planned unit development', 'COD',
+    `A developer proposes a master-planned site with mixed uses, flexible setbacks, and a negotiated density bonus in exchange for open space. Which zoning mechanism fits?`,
+    [`Variance`, `Planned unit development (PUD)`, `Legal nonconforming use`, `Spot zoning`], 1,
+    `A PUD lets a developer propose a coordinated plan with negotiated standards and public benefits instead of following one conventional district.`),
+  MC('Transfer of development rights', 'COD',
+    `The owner of a historic building uses only half of its allowed floor area and sells the unused rights to a developer in a designated growth district. Which tool is this?`,
+    [`Inclusionary zoning`, `Transfer of development rights (TDR)`, `A conditional use permit`, `A form-based code`], 1,
+    `TDR moves unused development potential from a sending site (preserved) to a receiving site (growth area), protecting the sending site while directing density where the city wants it.`),
+  MC('Overlay districts', 'COD',
+    `A historic district overlay applies on top of base R-3 zoning. Which statement is true?`,
+    [`Only the overlay applies`, `Only the base district applies`, `Both apply, and the more restrictive provision governs where they conflict`, `Neither applies without a variance`], 2,
+    `An overlay adds regulations or incentives over the base district. Both sets of rules apply, and the stricter one controls in a conflict.`),
+  MC('Legal nonconforming status', 'COD',
+    `A fire destroys 70% of a legal nonconforming building. What commonly happens under local zoning?`,
+    [`It can always be rebuilt exactly as before`, `Rebuilding may be restricted or require conformance, depending on the ordinance`, `The lot becomes permanently unbuildable`, `The building code is waived`], 1,
+    `Many ordinances limit rebuilding of nonconforming structures after major damage, such as when damage exceeds a set percentage of value. Check the local ordinance.`,
+    `rules vary by ordinance`),
+  MS('Accessible routes', 'COD',
+    `Select the TWO statements that are correct under the ADA Standards for accessible routes.`,
+    [`Minimum clear width is 36 in`, `Minimum clear width is 44 in`, `Walking surfaces steeper than 1:20 are treated as ramps`, `Ramps may have slopes up to 1:8`],
+    [0, 2],
+    `Accessible routes are at least 36 in wide (32 in for a short length). Anything steeper than 1:20 is a ramp, and ramps are limited to 1:12.`,
+    `ADA route and ramp numbers`),
+  MC('Turning space', 'COD',
+    `What is the minimum size of a circular wheelchair turning space under the ADA Standards?`,
+    [`48 in diameter`, `60 in diameter`, `72 in diameter`, `36 in diameter`], 1,
+    `A wheelchair turning space is a 60 in diameter circle, or a T-shaped space within a 60 in square.`,
+    `ADA turning space`),
+  MC('Allowable building area', 'COD',
+    `Adding open frontage around a building (yards and public ways) primarily increases which allowable limit under the IBC?`,
+    [`Allowable height`, `Allowable area`, `Occupant load`, `Travel distance`], 1,
+    `Frontage increases raise allowable area per floor. Sprinklers raise both allowable area and allowable height. Neither changes the occupant load, and travel distance limits have their own table.`,
+    `IBC allowable area and height increases`),
+
+  /* ===== Client and project requirements ===== */
+  MC('Programming process (Problem Seeking)', 'REQ',
+    `In Pena's Problem Seeking approach, which set lists the four considerations applied to each goal?`,
+    [`Function, form, economy, time`, `Cost, quality, schedule, scope`, `Site, structure, skin, services`, `Plan, section, elevation, detail`], 0,
+    `Problem Seeking organizes each goal under four considerations: function (activities and relationships), form (site, environment, quality), economy (budget and cost), and time (past, present, future).`),
+  MC('Programming stakeholders', 'REQ',
+    `Facilities and finance disagree about adding a server room to the program. Who should resolve the conflict?`,
+    [`The architect alone`, `The client's authorized decision-maker, informed by prioritized needs and cost`, `The contractor`, `Whichever group has more staff`], 1,
+    `The architect documents needs, options, and cost implications, and the client's authorized decision-maker sets priorities and decides.`),
+  MC('Program approval', 'REQ',
+    `Which document should the client formally approve before schematic design begins?`,
+    [`The approved architectural program`, `The construction documents`, `The bid tabulation`, `The punch list`], 0,
+    `The program records the client's goals, space needs, adjacencies, budget, and schedule. Approving it gives the design team a baseline and limits scope changes later.`),
+  MC('Contingency', 'REQ',
+    `As a project moves from schematic design to construction documents, the design contingency in the budget typically:`,
+    [`Increases`, `Decreases as uncertainty is resolved`, `Stays constant`, `Transfers to the architect`], 1,
+    `Design contingency covers unresolved design. As documents become more complete, the unknowns shrink, so the allowance is generally reduced.`),
+  MC('Development pro forma', 'REQ',
+    `Net operating income divided by the capitalization rate gives approximately what?`,
+    [`Property value`, `Annual debt service`, `Construction cost`, `Soft costs`], 0,
+    `Value = NOI / cap rate. For example, $600,000 NOI at a 6% cap rate gives $10 million.`),
+  MC('Green building rating systems', 'REQ',
+    `Which rating system focuses on occupant health and wellness rather than overall green-building performance?`,
+    [`WELL Building Standard`, `LEED BD+C`, `ENERGY STAR Portfolio Manager`, `ASHRAE 90.1`], 0,
+    `WELL focuses on how buildings affect occupant health and well-being. LEED covers broad sustainability, Portfolio Manager benchmarks energy, and ASHRAE 90.1 is an energy standard.`),
+  MC('Post-occupancy evaluation', 'REQ',
+    `What does a post-occupancy evaluation assess?`,
+    [`The soil conditions on the site`, `How well a building performs for its occupants against design goals after it is in use`, `The accuracy of construction documents`, `The contractor's final payment`], 1,
+    `A POE gathers feedback and measurements after occupancy, such as comfort, energy use, and satisfaction, and feeds lessons back into future programming.`),
+  MC('Programming data gathering', 'REQ',
+    `A client wants to learn how comparable laboratories organize shared equipment. Which programming method fits best?`,
+    [`Precedent study and visits to comparable facilities`, `A zoning review`, `A soil boring`, `A bid analysis`], 0,
+    `Precedent studies and benchmark visits show how similar users solve similar problems, which informs the program.`),
+  MC('Budget gaps', 'REQ',
+    `An early estimate comes in $4 million over the client's budget. Which response is best at this stage?`,
+    [`Quietly cut finishes in the drawings`, `Present the gap with options, such as scope reduction, phasing, or added budget, and let the client decide`,
+     `Raise the contingency to hide the gap`, `Proceed and expect bids to come in lower`], 1,
+    `Cost gaps are a client decision. The architect shows the size of the gap and the trade-offs, and the client chooses which levers to pull.`),
+  MS('Program contents', 'REQ',
+    `Select the THREE items typically included in an architectural program document.`,
+    [`Goals and objectives`, `A space list with area requirements and adjacencies`, `Structural calculations for each beam`, `Budget and schedule parameters`, `The final door hardware schedule`],
+    [0, 1, 3],
+    `A program states what the project must accomplish: goals, spaces and areas, relationships, budget, schedule, and constraints. Beam calculations and hardware schedules come much later.`),
+  MC('Commissioning documents', 'REQ',
+    `Which document records the owner's functional and performance expectations for a building, as the basis for commissioning?`,
+    [`Basis of Design (BOD)`, `Owner's Project Requirements (OPR)`, `Submittal register`, `Punch list`], 1,
+    `The OPR is written from the owner's point of view. The Basis of Design is the design team's response explaining how the design meets those requirements.`),
+  MC('Net and gross area', 'REQ',
+    `A program totals 45,000 net sf. Which statement about gross area is correct?`,
+    [`Gross area is always smaller than net area`, `Gross area adds walls, circulation, and mechanical or shaft space to net area`, `Gross area excludes corridors`, `Gross and net area are the same for offices`], 1,
+    `Net area is the assignable program space. Gross area adds circulation, structure, walls, shafts, and mechanical space, so it is larger.`),
+
+  /* ===== Ordering ===== */
+  OR('Egress components', 'COD',
+    `Put these elements in order along an egress path, from the occupied space to the public way.`,
+    [`A workstation in an open office`, `A corridor leading to the stair`, `An enclosed exit stair`, `An exterior door and walkway to the street (exit discharge)`, `The public way`],
+    `The path runs: exit access (workstation, corridor), exit (enclosed stair), exit discharge (exterior walkway), then the public way.`),
+  OR('Programming process (Problem Seeking)', 'REQ',
+    `Put the five steps of the Problem Seeking process in order.`,
+    [`Establish goals`, `Collect and analyze facts`, `Uncover and test concepts`, `Determine needs`, `State the problem`],
+    `Pena's sequence is: establish goals, collect and analyze facts, uncover and test concepts, determine needs, and state the problem.`),
+  OR('Cost estimating stages', 'REQ',
+    `Order these estimates from the earliest, least detailed stage to the latest, most detailed.`,
+    [`Order-of-magnitude estimate (feasibility)`, `Cost per square foot estimate (programming and schematic design)`, `Assembly or elemental estimate (design development)`, `Detailed quantity takeoff (construction documents)`],
+    `Estimates become more accurate as design information grows: order-of-magnitude, parametric (cost per sf), elemental, then detailed takeoff.`),
+  OR('Site analysis workflow', 'ENV',
+    `Put these site analysis tasks in a logical order.`,
+    [`Gather site data (survey, zoning, geotechnical, utilities)`, `Map constraints and opportunities`, `Overlay the program to test fit`, `Identify preferred siting options`],
+    `Collect the data first, map what constrains or helps the project, test the program against those conditions, then recommend siting options.`),
+  OR('Environmental site assessments', 'ENV',
+    `Order these environmental due-diligence steps when contamination is suspected.`,
+    [`Phase I ESA (records review, site visit, interviews)`, `Phase II sampling to confirm contamination`, `Remediation or risk-management plan`, `Closure documentation`],
+    `Phase I identifies recognized environmental conditions, Phase II confirms them with sampling, then remediation or management follows and the project closes out.`),
+
+  /* ===== Matching (drag-and-place equivalents) ===== */
+  MT('Acoustic ratings', 'ENV',
+    `Match each rating to what it measures.`,
+    [`Airborne sound isolation`, `Impact sound isolation`, `Sound absorption`, `Solar heat admitted by glazing`],
+    [[`STC`, 0], [`IIC`, 1], [`NRC`, 2], [`SHGC`, 3]],
+    `STC rates airborne isolation, IIC rates impact isolation, NRC rates how much sound a surface absorbs, and SHGC is the fraction of solar heat a window admits.`),
+  MT('NFPA sprinkler standards', 'COD',
+    `Match each NFPA standard to its scope.`,
+    [`General sprinkler systems`, `Low-rise residential, up to four stories`, `One- and two-family dwellings`, `Fire alarm and signaling`],
+    [[`NFPA 13`, 0], [`NFPA 13R`, 1], [`NFPA 13D`, 2], [`NFPA 72`, 3]],
+    `NFPA 13 covers general sprinkler systems, 13R covers low-rise residential occupancies up to four stories, 13D covers one- and two-family dwellings, and NFPA 72 covers fire alarm and signaling.`,
+    `confirm scopes in the current editions`),
+  MT('Hard and soft costs', 'REQ',
+    `Classify each item as a hard cost or a soft cost.`,
+    [`Hard cost`, `Soft cost`],
+    [[`Concrete foundations`, 0], [`Architect fees`, 1], [`Building permit`, 1], [`Site utilities`, 0], [`Construction loan interest`, 1], [`Roofing`, 0]],
+    `Hard costs are physical construction costs. Soft costs are fees, permits, financing, and other costs that are not construction.`),
+  MT('Zoning relief', 'COD',
+    `Match each zoning tool to what it does.`,
+    [`Relief from a dimensional standard because of hardship`, `Allows a use when listed conditions are met`, `Changes the district itself`, `Adds regulations or incentives over a base district`, `Negotiated master plan with flexible standards`],
+    [[`Variance`, 0], [`Special use permit`, 1], [`Rezoning`, 2], [`Overlay district`, 3], [`Planned unit development`, 4]],
+    `A variance relieves dimensional rules, a special use permit allows a conditional use, rezoning changes the district, an overlay layers extra rules, and a PUD negotiates a coordinated plan.`),
+  MT('Occupancy classification', 'COD',
+    `Match each use to its most likely IBC occupancy group.`,
+    [`A-2`, `A-3`, `B`, `R-1`, `R-2`],
+    [[`120-seat restaurant`, 0], [`200-seat university lecture hall`, 1], [`Professional office`, 2], [`Hotel with transient guests`, 3], [`20-unit apartment building`, 4]],
+    `Restaurants are A-2, assembly spaces such as large lecture halls are A-3, offices are B, transient lodging is R-1, and apartments with permanent residents are R-2.`,
+    `IBC occupancy definitions`),
+
+  /* ===== Hotspot ===== */
+  HS('Thermal bridging', 'ENV',
+    `This wall section shows a balcony. Tap the element that creates the thermal bridge.`,
+    svgWall,
+    [{ id: 'brick', label: 'Brick veneer' }, { id: 'ins', label: 'Rigid insulation' }, { id: 'cmu', label: 'CMU backup wall' }, { id: 'gyp', label: 'Gypsum board' }, { id: 'slab', label: 'Concrete slab' }],
+    'slab',
+    `A thermal bridge is a highly conductive path through the insulation. A continuous concrete slab passing through the insulated wall carries heat out in winter, which lowers performance and raises the risk of condensation.`),
+  HS('Zoning calculations', 'COD',
+    `Each lot is 120 ft wide by 160 ft deep, and each grid square is 10 ft. Setbacks are 20 ft at the front (bottom), 25 ft at the rear (top), and 10 ft at each side. Tap the only lot whose footprint complies with every setback.`,
+    buildSitePlan(),
+    [{ id: 'A', label: 'Lot A' }, { id: 'B', label: 'Lot B' }, { id: 'C', label: 'Lot C' }, { id: 'D', label: 'Lot D' }],
+    'B',
+    `A is only 5 ft from the left lot line, C is 10 ft from the front lot line, and D is 5 ft from the right lot line. B sits 20 ft from the left line, 30 ft from the right, 25 ft from the front, and 35 ft from the rear, so it complies.`),
+  HS('Egress components', 'COD',
+    `Tap the element in this egress path that is an EXIT in code terms.`,
+    svgEgress,
+    [{ id: 'office', label: 'Open office' }, { id: 'corr', label: 'Corridor' }, { id: 'stair', label: 'Enclosed fire-rated stair' }, { id: 'walk', label: 'Exterior walkway' }],
+    'stair',
+    `The office and corridor are exit access. The enclosed, fire-rated stair is the exit, and the walkway to the street is exit discharge.`),
+
+  /* ===== Case studies ===== */
+  CS('Mixed occupancies', 'COD', `Harbor Street mixed-use infill`,
+    `A 20,000 sf lot is zoned for a maximum FAR of 3.0. Zoning excludes below-grade parking and rooftop mechanical space from FAR. The proposal is a four-story building: an 8,000 gsf ground floor containing a restaurant with 2,800 net sf of dining area (tables and chairs), and three office floors of 12,000 gsf each. A 15,000 sf below-grade garage and a 1,500 sf rooftop mechanical penthouse are also planned. The building will be sprinklered throughout, and the team is considering a nonseparated mixed-occupancy approach.`,
+    [
+      NU('FAR area exclusions', 'COD', `How many additional square feet of FAR floor area could still be added?`, 16000, 1, 'sf',
+        `Maximum area = 20,000 x 3.0 = 60,000 sf. Counted area = 8,000 + 3 x 12,000 = 44,000 sf, since the garage and mechanical space are excluded. Remaining = 16,000 sf.`,
+        `exclusions vary by local ordinance`),
+      NU('Occupant load', 'COD', `Using 15 sf per occupant (net) for the unconcentrated assembly dining area, what is the dining area occupant load?`, 187, 0.5, 'occupants',
+        `2,800 / 15 = 186.67. Occupant loads round up, so 187.`, `IBC occupant load factors`),
+      MC('Mixed occupancies', 'COD', `With a nonseparated approach, which requirements apply to the whole building?`,
+        [`Each occupancy's own requirements, only in its own area`, `The most restrictive requirements of any occupancy present`, `The least restrictive requirements`, `Only Group B, because the offices are larger`], 1,
+        `In the nonseparated approach no fire-resistance-rated separation divides the occupancies, so the most restrictive provisions for any occupancy present apply throughout.`)
+    ]),
+  CS('Site selection', 'ENV', `Clinic site selection`,
+    `A health system needs 1.2 acres of buildable, single-level area for a clinic and parking. Three sites are available. Site 1: 2.0 acres, flat, hydrologic soil group B, entirely within a regulatory floodway. Site 2: 3.0 acres, 12% average slope, hydrologic soil group A, no flood or wetland constraints. Site 3: 1.5 acres, flat, group C soils, with jurisdictional wetlands and required buffers covering 40% of the site.`,
+    [
+      MC('Site selection', 'ENV', `Which site is the best candidate for further study?`,
+        [`Site 1`, `Site 2`, `Site 3`, `None; all sites are infeasible`], 1,
+        `Site 1 is in a floodway, where new buildings are generally prohibited or severely restricted. Site 3 has only 0.9 acre left after wetlands and buffers (1.5 x 0.6), less than the 1.2 acres needed. Site 2 has the area, and a 12% slope can be handled with grading.`),
+      MS('Due diligence', 'ENV', `Select the THREE investigations most important before purchasing the chosen site.`,
+        [`Phase I environmental site assessment`, `ALTA/NSPS land title survey and title review`, `Geotechnical investigation`, `Furniture layout study`, `Signage design`], [0, 1, 2],
+        `Before purchase, check environmental liability, boundaries, easements and title, and subsurface conditions. Furniture and signage come much later.`),
+      NU('Rational method runoff', 'ENV', `The pre-development runoff coefficient on the chosen site is 0.25 and post-development is 0.65. For a 4 in/hr design storm, using Q = C x i x A and the full site area, what is the increase in peak runoff?`, 4.8, 0.05, 'cfs',
+        `Increase = (0.65 - 0.25) x 4 x 3.0 acres = 4.8 cfs.`, '', `Q = C x i x A, with area in acres and intensity in inches per hour, gives cfs.`)
+    ]),
+  CS('Project budget', 'REQ', `Office renovation budget`,
+    `A client's program totals 28,000 net sf. The design team expects an 80% net-to-gross efficiency and a construction cost of $300 per gross sf. The A/E fee is 9% of construction cost, the owner's contingency is 7% of construction cost, and FF&E is $850,000. The client says the total project budget is $12.5 million.`,
+    [
+      NU('Net and gross area', 'REQ', `What is the gross area?`, 35000, 1, 'sf',
+        `Gross = net / efficiency = 28,000 / 0.80 = 35,000 sf.`),
+      NU('Project budget', 'REQ', `What is the total project budget?`, 13.03, 0.02, '$ million',
+        `Construction = 35,000 x $300 = $10.50M. A/E fee = 9% = $0.945M. Contingency = 7% = $0.735M. FF&E = $0.85M. Total = $13.03M.`),
+      MC('Budget gaps', 'REQ', `How should the team respond to the gap between the estimate and the client's $12.5 million?`,
+        [`Quietly lower the quality of finishes`, `Present the gap with options (scope, phasing, efficiency, added budget) and let the client decide`, `Drop the contingency without telling the client`, `Wait for bids to come in lower`], 1,
+        `The gap is about $0.53 million. Cost versus scope is the client's decision, so show the trade-offs and options.`)
+    ])
+];
+
+/* ---------- Generators for randomized calculation questions ---------- */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const P = arr => arr[Math.floor(Math.random() * arr.length)];
+const f$ = n => Number(n).toLocaleString('en-US');
+const r2 = x => Math.round(x * 100) / 100;
+const r3 = x => Math.round(x * 1000) / 1000;
+
+function accReq(n) {
+  if (n <= 25) return 1; if (n <= 50) return 2; if (n <= 75) return 3; if (n <= 100) return 4;
+  if (n <= 150) return 5; if (n <= 200) return 6; if (n <= 300) return 7; if (n <= 400) return 8; return 9;
+}
+
+const GENS = [
+  { name: 'far', topic: 'FAR area exclusions', domain: 'COD', make() {
+    const lot = P([12000, 15000, 18000, 20000, 24000, 30000]), far = P([1.5, 2, 2.5, 3, 3.5, 4]);
+    const max = lot * far, counted = Math.round(max * (0.7 + Math.random() * 0.22) / 500) * 500;
+    const gar = P([3000, 4500, 6000, 8000, 10000]), mech = P([1000, 1500, 2000]);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'sf', tol: 1, ans: max - counted,
+      q: `A ${f$(lot)} sf lot has a maximum FAR of ${far}. The design has ${f$(counted)} sf of above-grade occupied floor area, ${f$(gar)} sf of below-grade parking, and ${f$(mech)} sf of rooftop mechanical space. Zoning excludes below-grade parking and rooftop mechanical space from FAR. How many more square feet of FAR floor area can be added?`,
+      exp: `Maximum floor area = ${f$(lot)} x ${far} = ${f$(max)} sf. Excluded areas do not count, so counted area is ${f$(counted)} sf. Remaining = ${f$(max)} - ${f$(counted)} = ${f$(max - counted)} sf.`,
+      flag: 'exclusions vary by local ordinance', hint: `Maximum area = lot area x FAR. Count only what the ordinance counts.` };
+  } },
+  { name: 'cover', topic: 'Zoning calculations', domain: 'COD', make() {
+    const lot = P([6000, 8000, 10000, 12000]), pct = P([30, 35, 40, 45, 50]), maxc = lot * pct / 100, porch = P([150, 200, 250, 300]);
+    const house = Math.round((maxc * (0.5 + Math.random() * 0.3) - porch) / 50) * 50;
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'sf', tol: 1, ans: maxc - house - porch,
+      q: `A ${f$(lot)} sf lot has a maximum lot coverage of ${pct}%. The existing house footprint is ${f$(house)} sf and a covered porch adds ${f$(porch)} sf. Covered porches count toward lot coverage. How much additional building footprint can be added?`,
+      exp: `Maximum coverage = ${f$(lot)} x ${pct}% = ${f$(maxc)} sf. Existing coverage = ${f$(house)} + ${f$(porch)} = ${f$(house + porch)} sf. Remaining = ${f$(maxc - house - porch)} sf.`,
+      flag: 'whether porches count toward coverage varies by ordinance' };
+  } },
+  { name: 'setback', topic: 'Zoning calculations', domain: 'COD', make() {
+    const W = P([80, 100, 120]), D = P([120, 150, 160, 200]), f = P([15, 20, 25]), r = P([15, 20, 25, 30]), s = P([5, 8, 10, 12]), cov = P([35, 40, 50, 60]);
+    const env = (W - 2 * s) * (D - f - r), cm = W * D * cov / 100, ans = Math.min(env, cm);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'sf', tol: 1, ans,
+      q: `A lot is ${W} ft wide and ${D} ft deep. Setbacks are ${f} ft front, ${r} ft rear, and ${s} ft on each side. Maximum lot coverage is ${cov}%. What is the maximum building footprint?`,
+      exp: `Buildable envelope = (${W} - 2 x ${s}) x (${D} - ${f} - ${r}) = ${f$(env)} sf. Coverage limit = ${f$(W * D)} x ${cov}% = ${f$(cm)} sf. The smaller number governs: ${f$(ans)} sf.`,
+      hint: `Compare the setback envelope with the coverage limit. The smaller governs.` };
+  } },
+  { name: 'ntg', topic: 'Net and gross area', domain: 'REQ', make() {
+    const net = R(10, 30) * 2000, eff = P([0.7, 0.75, 0.8, 0.85]), cost = P([250, 300, 350, 400, 450, 500]), gross = net / eff, ans = r2(gross * cost / 1e6);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: '$ million', tol: 0.03, ans,
+      q: `A program totals ${f$(net)} net sf. The expected net-to-gross efficiency is ${Math.round(eff * 100)}% and the target construction cost is $${cost} per gross sf. What is the estimated construction cost?`,
+      exp: `Gross area = ${f$(net)} / ${eff} = ${f$(Math.round(gross))} sf. Cost = ${f$(Math.round(gross))} x $${cost} = $${ans} million.`,
+      hint: `Gross = net / efficiency. Apply cost per sf to gross area.` };
+  } },
+  { name: 'occ', topic: 'Occupant load', domain: 'COD', make() {
+    const gross = 150 * R(40, 120), net = 15 * R(80, 200), ans = gross / 150 + net / 15;
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'occupants', tol: 0.5, ans,
+      q: `A floor has ${f$(gross)} gross sf of business use (150 gross sf per occupant) and ${f$(net)} net sf of unconcentrated assembly use (15 net sf per occupant). What is the total occupant load?`,
+      exp: `Business: ${f$(gross)} / 150 = ${gross / 150}. Assembly: ${f$(net)} / 15 = ${net / 15}. Total = ${ans}.`,
+      flag: 'IBC occupant load factors' };
+  } },
+  { name: 'escal', topic: 'Cost escalation', domain: 'REQ', make() {
+    const c = P([5, 8, 10, 12, 15, 20]), y = P([2, 3, 4]), rt = P([3, 4, 5, 6]), ans = r2(c * Math.pow(1 + rt / 100, y));
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: '$ million', tol: 0.02, ans,
+      q: `A project is estimated at $${c}.0 million in today's dollars. Construction starts in ${y} years and escalation is ${rt}% per year, compounded. What is the escalated construction cost at the start of construction?`,
+      exp: `Escalated cost = ${c} x (1 + ${rt / 100})^${y} = $${ans} million. Simple (non-compounded) escalation would give a slightly lower number.` };
+  } },
+  { name: 'shg', topic: 'Glazing performance', domain: 'ENV', make() {
+    const a = P([60, 80, 100, 120, 150]), g = P([0.25, 0.3, 0.4, 0.5, 0.6]), rad = P([150, 200, 250]);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'Btu/h', tol: 1, ans: a * g * rad,
+      q: `A window has an area of ${a} sf and an SHGC of ${g}. Incident solar radiation is ${rad} Btu/h per sf. What is the solar heat gain through the window?`,
+      exp: `Solar heat gain = SHGC x area x radiation = ${g} x ${a} x ${rad} = ${f$(a * g * rad)} Btu/h.` };
+  } },
+  { name: 'heatloss', topic: 'Heat transfer', domain: 'ENV', make() {
+    const u = P([0.04, 0.05, 0.06, 0.08, 0.1, 0.25]), a = P([500, 800, 1000, 1200, 2000]), dt = P([30, 40, 50, 60, 70]);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'Btu/h', tol: 1, ans: r2(u * a * dt),
+      q: `A ${f$(a)} sf wall has a U-factor of ${u} Btu/h-sf-F. The indoor-outdoor temperature difference is ${dt} F. What is the steady-state heat loss through the wall?`,
+      exp: `Q = U x A x delta T = ${u} x ${f$(a)} x ${dt} = ${f$(r2(u * a * dt))} Btu/h.` };
+  } },
+  { name: 'rational', topic: 'Rational method runoff', domain: 'ENV', make() {
+    const c1 = P([0.2, 0.25, 0.3, 0.35]), c2 = P([0.6, 0.7, 0.75, 0.85, 0.9]), i = P([2, 3, 4, 5, 6]), a = P([1, 2, 3, 4, 5, 8]);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'cfs', tol: 0.05, ans: r2((c2 - c1) * i * a),
+      q: `A ${a}-acre site's runoff coefficient rises from ${c1} to ${c2} after development. For a design storm of ${i} in/hr, using Q = C x i x A, what is the increase in peak runoff?`,
+      exp: `Increase = (${c2} - ${c1}) x ${i} x ${a} = ${r2((c2 - c1) * i * a)} cfs.`,
+      hint: `Q = C x i x A, with area in acres and intensity in in/hr, gives cfs.` };
+  } },
+  { name: 'payback', topic: 'Payback analysis', domain: 'REQ', make() {
+    const base = P([400000, 500000, 600000, 800000]), extra = P([60000, 90000, 120000, 150000, 180000]), opA = P([20000, 25000, 30000, 40000]), save = P([6000, 9000, 10000, 12000, 15000]);
+    const ans = r2(extra / save);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'years', tol: 0.1, ans,
+      q: `Option A costs $${f$(base)} with annual operating costs of $${f$(opA)}. Option B costs $${f$(base + extra)} with annual operating costs of $${f$(opA - save)}. What is the simple payback period for choosing Option B?`,
+      exp: `Extra first cost = $${f$(extra)}. Annual savings = $${f$(save)}. Payback = ${f$(extra)} / ${f$(save)} = ${ans} years. Simple payback ignores the time value of money.` };
+  } },
+  { name: 'parking', topic: 'Zoning calculations', domain: 'COD', make() {
+    const gsf = P([24000, 30000, 36000, 45000, 50000, 60000]), ratio = P([250, 300, 400]), red = P([0, 10, 15, 20, 25]);
+    const raw = gsf / ratio * (1 - red / 100), ans = Math.ceil(raw - 1e-9);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'spaces', tol: 0, ans,
+      q: `Zoning requires 1 parking space per ${ratio} gross sf of office use${red ? `, with a ${red}% reduction for sites near transit` : ''}, and fractions round up. A ${f$(gsf)} gsf office building${red ? ' qualifies for the reduction' : ''}. How many spaces are required?`,
+      exp: `Base requirement = ${f$(gsf)} / ${ratio} = ${r2(gsf / ratio)}${red ? `; after the ${red}% reduction = ${r2(raw)}` : ''}. Rounding up gives ${ans} spaces.` };
+  } },
+  { name: 'rentable', topic: 'Rentable area', domain: 'REQ', make() {
+    const T = P([40000, 50000, 60000, 80000]), C = P([4000, 5000, 6000, 8000]), U = R(4, 10) * 2000, ans = Math.round(U + C * U / T);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'sf', tol: 1, ans,
+      q: `A tenant leases ${f$(U)} sf of usable area. The building has ${f$(T)} sf of total usable area and ${f$(C)} sf of common areas (lobbies, shared restrooms) allocated pro rata by usable area. What is the tenant's rentable area?`,
+      exp: `Common-area share = ${f$(C)} x (${f$(U)} / ${f$(T)}) = ${f$(Math.round(C * U / T))} sf. Rentable area = usable + share = ${f$(ans)} sf.`,
+      hint: `Rentable area = usable area + a pro rata share of common area.` };
+  } },
+  { name: 'slope', topic: 'Reading contours', domain: 'ENV', make() {
+    const iv = P([1, 2, 5]), run = P([10, 20, 25, 40, 50]);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: '%', tol: 0.1, ans: r2(iv / run * 100),
+      q: `On a site plan with a ${iv} ft contour interval, two adjacent contour lines are ${run} ft apart horizontally. What is the slope between them?`,
+      exp: `Slope = rise / run = ${iv} / ${run} = ${r2(iv / run * 100)}%.` };
+  } },
+  { name: 'budget', topic: 'Project budget', domain: 'REQ', make() {
+    const c = P([8, 12, 18, 24, 30]), ae = P([6, 7, 8, 9, 10]), ct = P([3, 5, 7, 10]), ff = P([0.6, 0.9, 1.2, 1.5]), ans = r2(c * (1 + ae / 100 + ct / 100) + ff);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: '$ million', tol: 0.02, ans,
+      q: `Construction cost is $${c}.0 million. The A/E fee is ${ae}% of construction cost, contingency is ${ct}% of construction cost, and FF&E is $${ff} million. Assuming these are the only costs, what is the total project budget?`,
+      exp: `A/E fee = $${r2(c * ae / 100)}M. Contingency = $${r2(c * ct / 100)}M. Total = ${c} + ${r2(c * ae / 100)} + ${r2(c * ct / 100)} + ${ff} = $${ans} million.` };
+  } },
+  { name: 'ufromr', topic: 'Heat transfer', domain: 'ENV', make() {
+    const ins = P([8, 10, 12, 15, 20]), layers = [['Exterior air film', 0.17], ['Brick veneer', 0.44], ['Rigid insulation', ins], ['Concrete block (CMU)', 1.11], ['Gypsum board', 0.45], ['Interior air film', 0.68]];
+    const sum = layers.reduce((a, l) => a + l[1], 0), ans = r3(1 / sum);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'U-factor', tol: 0.003, ans,
+      q: `A wall has these layer R-values: ${layers.map(l => `${l[0].toLowerCase()} ${l[1]}`).join(', ')}. What is the assembly U-factor?`,
+      exp: `Add the R-values: ${r2(sum)}. U = 1 / R = ${ans}. Add resistances, never U-factors.`,
+      hint: `R-values in series add. U is the reciprocal of total R.` };
+  } },
+  { name: 'accpark', topic: 'Accessible parking', domain: 'COD', make() {
+    const n = P([40, 70, 90, 120, 180, 250, 350, 480]), acc = accReq(n), van = P([true, false]);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: van ? 'van spaces' : 'spaces', tol: 0, ans: van ? Math.ceil(acc / 6) : acc,
+      q: van ? `A parking lot has ${n} total spaces. What is the minimum number of van-accessible spaces under the 2010 ADA Standards?` : `A parking lot has ${n} total spaces. What is the minimum number of accessible spaces under the 2010 ADA Standards?`,
+      exp: van ? `${n} total spaces require ${acc} accessible spaces. At least one of every six accessible spaces (rounded up) must be van accessible: ${Math.ceil(acc / 6)}.` : `For ${n} total spaces the ADA table requires ${acc} accessible spaces.`,
+      flag: 'ADA accessible parking table', hint: `1-25:1, 26-50:2, 51-75:3, 76-100:4, 101-150:5, 151-200:6, 201-300:7, 301-400:8, 401-500:9. One in six accessible spaces must be van accessible.` };
+  } },
+  { name: 'egresswidth', topic: 'Egress width by capacity factor', domain: 'COD', make() {
+    const occ = P([100, 150, 200, 250, 300, 400, 500, 600]), stair = P([true, false]), fac = stair ? 0.3 : 0.2;
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'in', tol: 0.5, ans: r2(occ * fac),
+      q: `${stair ? 'A stairway' : 'A corridor and door system'} serves ${occ} occupants. Using the standard IBC capacity factor with no reductions, what is the minimum required total width?`,
+      exp: `Width = occupants x capacity factor = ${occ} x ${fac} in = ${r2(occ * fac)} in. The factor is ${stair ? '0.3 in per occupant for stairways' : '0.2 in per occupant for other egress components'}.`,
+      flag: 'IBC capacity factors', hint: `Stairways 0.3 in per occupant; other egress components 0.2 in per occupant.` };
+  } },
+  { name: 'ramp', topic: 'Ramps', domain: 'COD', make() {
+    if (Math.random() < 0.5) {
+      const rise = P([12, 18, 24, 30]);
+      return { type: 'num', topic: this.topic, domain: this.domain, unit: 'ft', tol: 0.1, ans: rise,
+        q: `An accessible ramp must rise ${rise} in at the maximum allowed running slope of 1:12. What is the minimum horizontal run?`,
+        exp: `Run = rise x 12 = ${rise} x 12 = ${rise * 12} in = ${rise} ft.`, flag: 'ADA ramp slope', hint: `1:12 means 12 in of run per 1 in of rise.` };
+    }
+    const rise = P([40, 55, 66, 80, 95]), runs = Math.ceil(rise / 30);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'landings', tol: 0, ans: runs - 1,
+      q: `An accessible route must rise ${rise} in using ramps. Each ramp run may rise no more than 30 in. How many intermediate landings are needed between runs?`,
+      exp: `Runs needed = ${rise} / 30 rounded up = ${runs}. Intermediate landings = runs - 1 = ${runs - 1}.`, flag: 'ADA ramp rise limit', hint: `Maximum rise per run is 30 in.` };
+  } },
+  { name: 'stairs', topic: 'Stair geometry', domain: 'COD', make() {
+    const H = P([120, 126, 132, 138, 144, 150, 156, 162, 168, 180]), rs = Math.ceil(H / 7), mode = P([0, 1, 2]);
+    const ft = `${Math.floor(H / 12)} ft ${H % 12} in`;
+    const base = `The floor-to-floor height is ${ft} (${H} in). The maximum allowed riser height is 7 in.`;
+    if (mode === 0) return { type: 'num', topic: this.topic, domain: this.domain, unit: 'risers', tol: 0, ans: rs,
+      q: `${base} What is the minimum number of risers in one stair run?`, exp: `${H} / 7 = ${r2(H / 7)}, rounded up gives ${rs} risers.`, flag: 'IBC maximum riser height' };
+    if (mode === 1) return { type: 'num', topic: this.topic, domain: this.domain, unit: 'treads', tol: 0, ans: rs - 1,
+      q: `${base} Using the minimum number of risers, how many treads are there? (Do not count the floor surface at the top.)`, exp: `Risers = ${rs}. A flight has one fewer tread than risers: ${rs - 1}.`, flag: 'IBC maximum riser height' };
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'in', tol: 0.02, ans: r2(H / rs),
+      q: `${base} Using the minimum number of equal risers, what is the actual riser height?`, exp: `Risers = ${rs}. Riser height = ${H} / ${rs} = ${r2(H / rs)} in.`, flag: 'IBC maximum riser height' };
+  } },
+  { name: 'sun', topic: 'Sun angles', domain: 'ENV', make() {
+    const lat = R(28, 50), win = P([true, false]);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: 'degrees', tol: 0.6, ans: win ? 90 - lat - 23.5 : 90 - lat + 23.5,
+      q: `A site is at ${lat} degrees north latitude. What is the approximate solar altitude angle at solar noon on the ${win ? 'winter' : 'summer'} solstice? (Use 23.5 degrees for the sun's declination.)`,
+      exp: `Altitude = 90 - latitude ${win ? '-' : '+'} 23.5 = 90 - ${lat} ${win ? '-' : '+'} 23.5 = ${r2(win ? 90 - lat - 23.5 : 90 - lat + 23.5)} degrees.`,
+      hint: `Equinox noon altitude is 90 minus latitude. Winter subtracts 23.5, summer adds 23.5.` };
+  } },
+  { name: 'caprate', topic: 'Development pro forma', domain: 'REQ', make() {
+    const noi = P([450000, 500000, 600000, 750000, 900000]), cap = P([5, 5.5, 6, 6.5, 7, 8]);
+    return { type: 'num', topic: this.topic, domain: this.domain, unit: '$ million', tol: 0.02, ans: r2(noi / (cap / 100) / 1e6),
+      q: `A stabilized building produces a net operating income of $${f$(noi)} per year. The market capitalization rate is ${cap}%. What is its approximate value?`,
+      exp: `Value = NOI / cap rate = ${f$(noi)} / ${cap / 100} = $${r2(noi / (cap / 100) / 1e6)} million.` };
+  } }
+];
+
+/* ================= App ================= */
+const KEY = 'arePAv1';
+const MODES = {
+  mixed: ['Mixed', 'Weighted toward your flagged topics'],
+  flagged: ['Flagged only', 'Drill the topics you missed or passed'],
+  fresh: ['New topics', 'Topics you have not attempted yet'],
+  calc: ['Calculations', 'Fresh numbers every time'],
+  cases: ['Case study', 'A scenario with three linked questions']
+};
+const FORMAT = { mc: 'Multiple choice', ms: 'Select all that apply', num: 'Fill in the blank', order: 'Ordering', match: 'Drag and place', hot: 'Hot spot' };
+
+let S = loadState();
+let Q = null;
+let toastTimer = null;
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtN = n => (Math.round(n * 100) / 100).toLocaleString('en-US');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+
+/* ---------- State ---------- */
+function freshState() {
+  const t = {};
+  SEED_FLAGGED.forEach(n => { t[n] = { flag: true, streak: 0, a: 0, c: 0, w: 0, p: 0 }; });
+  return { v: 1, topics: t, seen: {}, log: [], pref: { mode: 'mixed', n: 10 } };
+}
+function loadState() {
+  try { const r = localStorage.getItem(KEY); if (r) { const o = JSON.parse(r); if (o && o.v === 1) return o; } } catch (e) {}
+  return freshState();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function rec(n) { return S.topics[n] || (S.topics[n] = { flag: false, streak: 0, a: 0, c: 0, w: 0, p: 0 }); }
+
+/* ---------- Bank indexing ---------- */
+STATIC.forEach(it => { it.id = 'q' + hash((it.q || it.title) + it.topic); if (it.subs) it.subs.forEach((s, k) => { s.id = it.id + ':' + k; }); });
+const ALL_TOPICS = (() => {
+  const s = new Set(SEED_FLAGGED);
+  STATIC.forEach(it => { s.add(it.topic); if (it.subs) it.subs.forEach(x => s.add(x.topic)); });
+  GENS.forEach(g => s.add(g.topic));
+  return Array.from(s).sort();
+})();
+const BANK_COUNT = STATIC.reduce((n, it) => n + (it.subs ? it.subs.length : 1), 0);
+
+/* ---------- Session building ---------- */
+function stepFrom(it, srcId, extra) {
+  const s = Object.assign({}, it, extra || {}, { srcId });
+  if (s.type === 'order') { let sh; do { sh = shuffle(s.items.map((_, i) => i)); } while (sh.every((v, i) => v === i)); s.shuf = sh; }
+  return s;
+}
+function buildSteps(mode, n) {
+  const cands = [];
+  STATIC.forEach(it => cands.push({ kind: 's', it, topic: it.topic, id: it.id, size: it.subs ? it.subs.length : 1 }));
+  GENS.forEach(g => cands.push({ kind: 'g', g, topic: g.topic, id: 'g:' + g.name, size: 1 }));
+  const used = new Set(), topicsUsed = new Set(), steps = [];
+  const target = mode === 'cases' ? (n >= 10 ? 6 : 3) : n;
+  const weight = c => {
+    const t = S.topics[c.topic] || {};
+    if (mode === 'cases' && !(c.kind === 's' && c.it.type === 'case')) return 0;
+    if (mode === 'calc' && !(c.kind === 'g' || (c.kind === 's' && c.it.type === 'num'))) return 0;
+    if (mode === 'flagged' && !t.flag) return 0;
+    let w = 1;
+    if (mode !== 'cases' && c.kind === 's' && c.it.type === 'case') w *= 0.6;
+    if (t.flag) w *= 4;
+    if (mode === 'fresh') w *= (t.a || 0) === 0 ? 6 : 0.05;
+    const seen = S.seen[c.id] || 0;
+    w *= c.kind === 'g' ? 1 / (1 + 0.1 * seen) : 1 / (1 + 0.7 * seen);
+    if (topicsUsed.has(c.topic)) w *= 0.15;
+    return w;
+  };
+  const draw = () => {
+    const rem = target - steps.length;
+    const pool = cands.filter(c => !used.has(c.id) && c.size <= rem).map(c => [c, weight(c)]).filter(x => x[1] > 0);
+    if (!pool.length) return false;
+    let r = Math.random() * pool.reduce((a, x) => a + x[1], 0), pick = pool[pool.length - 1][0];
+    for (const x of pool) { r -= x[1]; if (r <= 0) { pick = x[0]; break; } }
+    used.add(pick.id); topicsUsed.add(pick.topic);
+    if (pick.kind === 'g') steps.push(stepFrom(pick.g.make(), pick.id));
+    else if (pick.it.type === 'case') pick.it.subs.forEach(sb => steps.push(stepFrom(sb, pick.id, { scenario: pick.it.scenario, caseTitle: pick.it.title, domain: pick.it.domain })));
+    else steps.push(stepFrom(pick.it, pick.id));
+    return true;
+  };
+  while (steps.length < target && draw()) {}
+  return steps;
+}
+
+/* ---------- Painting ---------- */
+function paint(html, top) { app.innerHTML = html; if (top !== false) window.scrollTo(0, 0); }
+function toast(msg) {
+  clearTimeout(toastTimer);
+  let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; toastTimer = setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
+}
+
+/* ---------- Home ---------- */
+function flaggedList() { return Object.keys(S.topics).filter(k => S.topics[k].flag).sort(); }
+function homeView() {
+  const fl = flaggedList(), attempted = Object.keys(S.topics).filter(k => S.topics[k].a > 0).length;
+  const mp = S.pref.mode, np = S.pref.n;
+  let h = `<h1>ARE PA practice</h1><p class="sub">Programming and Analysis. Works with no signal. ${BANK_COUNT} written questions plus ${GENS.length} calculation generators.</p>
+  <div class="stat"><div><b>${fl.length}</b><span>flagged topics</span></div><div><b>${attempted}</b><span>of ${ALL_TOPICS.length} topics tried</span></div><div><b>${S.log.length}</b><span>sessions</span></div></div>
+  <h2>Session type</h2><div class="modes">`;
+  Object.keys(MODES).forEach(k => { h += `<button class="opt ${mp === k ? 'sel' : ''}" data-act="mode" data-v="${k}"><span><b>${MODES[k][0]}</b><br><small>${MODES[k][1]}</small></span></button>`; });
+  h += `</div><h2>Length</h2><div class="seg"><button class="opt ${np === 5 ? 'sel' : ''}" data-act="len" data-v="5">5 questions</button><button class="opt ${np === 10 ? 'sel' : ''}" data-act="len" data-v="10">10 questions</button></div>
+  <button class="btn pri" data-act="start" style="margin-top:18px">Start</button>
+  <button class="btn" data-act="stats">Topics and progress</button>
+  <p class="sub">Progress is saved on this device. Every question has an "I don't know / pass" button, which flags the topic instead of guessing. A topic comes off your flagged list after two correct answers in a row.</p>`;
+  return h;
+}
+
+/* ---------- Question rendering ---------- */
+function curStep() { return Q.steps[Q.i]; }
+function locked() { return !!Q.ans; }
+function tagsHTML(s) {
+  let h = `<div class="tags"><span class="tag">${FORMAT[s.type]}</span><span class="tag">${esc(DOM[s.domain] || '')}</span>`;
+  if (s.flag) h += `<span class="tag warn">&#9888; Verify: ${esc(s.flag)}</span>`;
+  return h + '</div>';
+}
+function bodyMC(s) {
+  const c = Q.cur, L = locked();
+  return s.opts.map((o, i) => {
+    let cls = 'opt'; if (!L && c.sel === i) cls += ' sel';
+    if (L) { if (i === s.ans) cls += ' ok'; else if (c.sel === i) cls += ' bad'; }
+    return `<button class="${cls}" data-act="pickmc" data-i="${i}" ${L ? 'disabled' : ''}><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`;
+  }).join('');
+}
+function bodyMS(s) {
+  const c = Q.cur, L = locked();
+  return `<p class="sub">Select ${s.pick}.</p>` + s.opts.map((o, i) => {
+    const on = c.set.includes(i), right = s.ans.includes(i);
+    let cls = 'opt ms'; if (!L && on) cls += ' sel';
+    if (L) { if (right && on) cls += ' ok'; else if (!right && on) cls += ' bad'; else if (right) cls += ' miss'; }
+    return `<button class="${cls}" data-act="pickms" data-i="${i}" ${L ? 'disabled' : ''}><span class="k">${on ? '&#10003;' : ''}</span><span>${esc(o)}</span></button>`;
+  }).join('');
+}
+function bodyNum(s) {
+  const c = Q.cur, L = locked();
+  return `<input class="num" id="numin" type="text" inputmode="decimal" autocomplete="off" placeholder="Your answer" value="${esc(c.val || '')}" ${L ? 'disabled' : ''}><div class="unit">Units: ${esc(s.unit)}</div>`;
+}
+function bodyOrder(s) {
+  const c = Q.cur, L = locked();
+  let h = '';
+  if (!L) {
+    h += `<p class="sub">Tap items in order, first to last. Tap a numbered item to remove it.</p>`;
+    if (c.order.length) h += c.order.map((idx, k) => `<button class="opt sel" data-act="unord" data-i="${idx}"><span class="ord"><span class="n">${k + 1}</span><span>${esc(s.items[idx])}</span></span></button>`).join('');
+    const rest = s.shuf.filter(i => !c.order.includes(i));
+    h += `<div class="pool">` + rest.map(i => `<button class="opt" data-act="ord" data-i="${i}"><span>${esc(s.items[i])}</span></button>`).join('') + `</div>`;
+  } else {
+    h += `<p class="sub">Your order:</p>` + c.order.map((idx, k) => `<div class="opt ${idx === k ? 'ok' : 'bad'}"><span class="ord"><span class="n">${k + 1}</span><span>${esc(s.items[idx])}</span></span></div>`).join('');
+    if (c.order.length < s.items.length) h += `<p class="sub">Not placed: ${s.items.length - c.order.length} item(s)</p>`;
+  }
+  return h;
+}
+function bodyMatch(s) {
+  const c = Q.cur, L = locked(), letters = s.cats.some(x => x.length > 16);
+  let h = `<p class="sub">Choose one category for each item.</p>`;
+  if (letters) h += `<div class="legend">` + s.cats.map((ct, j) => `<div><b>${'ABCDEF'[j]}.</b> ${esc(ct)}</div>`).join('') + `</div>`;
+  return h + s.items.map((it, k) => {
+    return `<div class="mrow"><div class="it">${esc(it[0])}</div><div class="chips">` + s.cats.map((ct, j) => {
+      let cls = 'chip' + (letters ? ' l' : ''); if (!L && c.map[k] === j) cls += ' sel';
+      if (L) { if (j === it[1]) cls += ' ok'; else if (c.map[k] === j) cls += ' bad'; }
+      return `<button class="${cls}" data-act="pickmt" data-k="${k}" data-j="${j}" ${L ? 'disabled' : ''}>${letters ? 'ABCDEF'[j] : esc(ct)}</button>`;
+    }).join('') + `</div></div>`;
+  }).join('');
+}
+function bodyHot(s) {
+  return `<div class="hot" id="hot">${s.svg}</div><p class="sub" id="hotlab">${Q.cur.sel ? 'Selected: ' + esc((s.regions.find(r => r.id === Q.cur.sel) || {}).label) : 'Tap the drawing to choose.'}</p>`;
+}
+function applyHot() {
+  const s = curStep(); if (s.type !== 'hot') return;
+  const root = document.getElementById('hot'); if (!root) return;
+  root.querySelectorAll('.hs').forEach(g => {
+    const id = g.getAttribute('data-id'); g.classList.remove('sel', 'ok', 'bad');
+    if (locked()) { if (id === s.ans) g.classList.add('ok'); else if (id === Q.cur.sel) g.classList.add('bad'); }
+    else if (id === Q.cur.sel) g.classList.add('sel');
+  });
+}
+function correctText(s) {
+  switch (s.type) {
+    case 'mc': return s.opts[s.ans];
+    case 'ms': return s.ans.map(i => s.opts[i]).join('; ');
+    case 'num': return `${fmtN(s.ans)} ${s.unit}`;
+    case 'order': return s.items.join(' > ');
+    case 'match': return s.items.map(it => `${it[0]} = ${s.cats[it[1]]}`).join('; ');
+    case 'hot': return (s.regions.find(r => r.id === s.ans) || {}).label;
+  }
+}
+function fbHTML(s) {
+  const r = Q.ans.res, last = Q.i === Q.steps.length - 1, t = S.topics[s.topic] || {};
+  const title = r === 'c' ? 'Correct' : r === 'w' ? 'Not quite' : 'Passed';
+  let note = '';
+  if (r !== 'c') note = 'This topic is flagged for review.';
+  else if (t.flag) note = 'One more correct answer in a row clears this topic from your flagged list.';
+  else note = 'Topic is in good shape.';
+  return `<div class="fb ${r}" id="fb"><b>${title}</b>${r !== 'c' ? `<p><b>Answer:</b> ${esc(correctText(s))}</p>` : ''}<p>${esc(s.exp)}</p><div class="note">${esc(s.topic)}. ${note}</div></div><button class="btn pri" data-act="next">${last ? 'See results' : 'Next question'}</button>`;
+}
+function qView() {
+  const s = curStep(), L = locked();
+  let h = `<div class="top"><button class="link" data-act="quit">Quit</button><div class="prog">Question ${Q.i + 1} of ${Q.steps.length}</div></div><div class="bar"><i style="width:${Math.round(Q.i / Q.steps.length * 100)}%"></i></div>`;
+  h += tagsHTML(s);
+  if (s.scenario) h += `<div class="scen"><b>${esc(s.caseTitle)}</b>${esc(s.scenario)}</div>`;
+  h += `<div class="q">${esc(s.q)}</div>`;
+  h += ({ mc: bodyMC, ms: bodyMS, num: bodyNum, order: bodyOrder, match: bodyMatch, hot: bodyHot })[s.type](s);
+  if (!L) {
+    if (Q.hintOpen && s.hint) h += `<div class="hintbox">Hint: ${esc(s.hint)}</div>`;
+    h += `<div class="msg" id="msg"></div><button class="btn pri" data-act="submit">Submit answer</button><div class="row"><button class="btn" data-act="pass">I don't know / pass</button>${s.hint && !Q.hintOpen ? `<button class="btn ghost" data-act="hint">Hint</button>` : ''}</div>`;
+  } else h += fbHTML(s);
+  return h;
+}
+function showQ(top) { paint(qView(), top); applyHot(); }
+
+/* ---------- Grading ---------- */
+function parseNum(v) { const t = String(v || '').replace(/[$,%\s]/g, '').replace(/,/g, ''); if (!/^-?\d*\.?\d+$/.test(t)) return NaN; return parseFloat(t); }
+function validate(s) {
+  const c = Q.cur;
+  if (s.type === 'mc' && c.sel === null) return 'Choose an answer, or tap pass.';
+  if (s.type === 'ms' && c.set.length !== s.pick) return `Select exactly ${s.pick}.`;
+  if (s.type === 'num') { if (!String(c.val || '').trim()) return 'Enter a number, or tap pass.'; if (isNaN(parseNum(c.val))) return 'Enter a number only (for example 1250 or 0.08).'; }
+  if (s.type === 'order' && c.order.length !== s.items.length) return 'Place every item in order.';
+  if (s.type === 'match' && s.items.some((_, k) => c.map[k] === undefined)) return 'Assign a category to every item.';
+  if (s.type === 'hot' && !c.sel) return 'Tap an area of the drawing.';
+  return '';
+}
+function grade(s) {
+  const c = Q.cur;
+  switch (s.type) {
+    case 'mc': return c.sel === s.ans;
+    case 'ms': return c.set.length === s.ans.length && s.ans.every(i => c.set.includes(i));
+    case 'num': return Math.abs(parseNum(c.val) - s.ans) <= s.tol + 1e-9;
+    case 'order': return c.order.every((v, k) => v === k);
+    case 'match': return s.items.every((it, k) => c.map[k] === it[1]);
+    case 'hot': return c.sel === s.ans;
+  }
+}
+function record(s, res) {
+  const t = rec(s.topic); t.a++;
+  if (res === 'c') { t.c++; t.streak++; if (t.streak >= 2) t.flag = false; }
+  else { if (res === 'w') t.w++; else t.p++; t.streak = 0; t.flag = true; }
+  S.seen[s.srcId] = (S.seen[s.srcId] || 0) + 1;
+  Q.res.push({ topic: s.topic, res });
+  save();
+}
+function newCur(s) {
+  return { sel: null, set: [], val: '', order: [], map: {} };
+}
+
+/* ---------- Results ---------- */
+function uniq(a) { return Array.from(new Set(a)); }
+function sessionText() {
+  const g = r => uniq(Q.res.filter(x => x.res === r).map(x => x.topic));
+  const fl = flaggedList(), list = a => a.length ? a.join('; ') : 'none';
+  const d = new Date().toISOString().slice(0, 10);
+  return `ARE PA offline session results (${d}, ${MODES[Q.mode][0]}, ${Q.res.length} questions). Correct: ${list(g('c'))}. Wrong: ${list(g('w'))}. Passed (don't know): ${list(g('p'))}. Flagged list in the app now (${fl.length}): ${list(fl)}. Please sync my flagged list to this and keep covering new topics.`;
+}
+function resultView() {
+  const c = Q.res.filter(x => x.res === 'c').length, w = Q.res.filter(x => x.res === 'w').length, p = Q.res.filter(x => x.res === 'p').length;
+  const txt = sessionText();
+  let h = `<h1>Session complete</h1><div class="stat"><div><b>${c}</b><span>correct</span></div><div><b>${w}</b><span>wrong</span></div><div><b>${p}</b><span>passed</span></div></div>`;
+  h += `<div class="card">` + Q.res.map(x => `<div class="trow" style="cursor:default"><span>${esc(x.topic)}</span><span class="pill ${x.res === 'c' ? 'g' : 'f'}">${x.res === 'c' ? 'Correct' : x.res === 'w' ? 'Wrong' : 'Passed'}</span></div>`).join('') + `</div>`;
+  h += `<button class="btn pri" data-act="copy" data-t="session">Copy results to paste to Claude later</button><textarea class="exp" id="exp" readonly>${esc(txt)}</textarea><p class="sub">If the copy button does not work, tap the box, select all, and copy.</p>`;
+  h += `<div class="row"><button class="btn" data-act="again">Another set</button><button class="btn" data-act="home">Home</button></div>`;
+  return h;
+}
+
+/* ---------- Stats ---------- */
+function statsView() {
+  const names = ALL_TOPICS.map(n => [n, S.topics[n] || { flag: false, a: 0, c: 0, w: 0, p: 0 }]);
+  const fl = names.filter(x => x[1].flag), seen = names.filter(x => !x[1].flag && x[1].a > 0), fresh = names.filter(x => !x[1].flag && !x[1].a);
+  const row = (n, t) => `<button class="trow" data-act="toggle" data-t="${esc(n)}"><span>${esc(n)}<br><small>${t.a ? `${t.c} correct, ${t.w} wrong, ${t.p} passed` : 'not attempted'}</small></span><span class="pill ${t.flag ? 'f' : t.a ? 'g' : 'n'}">${t.flag ? 'Flagged' : t.a ? 'OK' : 'New'}</span></button>`;
+  let h = `<div class="top"><button class="link" data-act="home">Back</button><div class="prog">Topics and progress</div></div><p class="sub">Tap a topic to flag or unflag it by hand.</p>`;
+  h += `<h2>Flagged (${fl.length})</h2><div class="card">${fl.map(x => row(x[0], x[1])).join('') || '<p class="sub">Nothing flagged.</p>'}</div>`;
+  h += `<h2>Attempted, in good shape (${seen.length})</h2><div class="card">${seen.map(x => row(x[0], x[1])).join('') || '<p class="sub">None yet.</p>'}</div>`;
+  h += `<h2>Not attempted (${fresh.length})</h2><div class="card">${fresh.map(x => row(x[0], x[1])).join('')}</div>`;
+  h += `<button class="btn pri" data-act="copy" data-t="all">Copy full progress</button><textarea class="exp" id="exp" readonly>${esc(allText())}</textarea>`;
+  h += `<button class="btn ghost" data-act="reset">${Q && Q.confirmReset ? 'Tap again to erase all progress' : 'Reset progress'}</button>`;
+  return h;
+}
+function allText() {
+  const fl = flaggedList(), g = names => names.length ? names.join('; ') : 'none';
+  const tried = ALL_TOPICS.filter(n => S.topics[n] && S.topics[n].a > 0 && !S.topics[n].flag);
+  return `ARE PA offline progress (${new Date().toISOString().slice(0, 10)}, ${S.log.length} sessions). Flagged (${fl.length}): ${g(fl)}. Attempted and in good shape (${tried.length}): ${g(tried)}. Please sync my flagged list to this.`;
+}
+async function copyText(t) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (e) { return false; }
+}
+
+/* ---------- Flow ---------- */
+function startSession() {
+  const steps = buildSteps(S.pref.mode, S.pref.n);
+  if (!steps.length) {
+    const fallback = buildSteps('mixed', S.pref.n);
+    if (!fallback.length) { toast('No questions available'); return; }
+    toast('Nothing matched that mode, using Mixed');
+    Q = { mode: 'mixed', steps: fallback };
+  } else Q = { mode: S.pref.mode, steps };
+  Object.assign(Q, { i: 0, res: [], ans: null, hintOpen: false });
+  Q.cur = newCur(curStep());
+  showQ();
+}
+function submit(pass) {
+  const s = curStep(); let res;
+  if (pass) res = 'p';
+  else { const v = validate(s); if (v) { const m = document.getElementById('msg'); if (m) m.textContent = v; return; } res = grade(s) ? 'c' : 'w'; }
+  Q.ans = { res }; record(s, res); showQ(false);
+  const fb = document.getElementById('fb'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function next() {
+  if (Q.i >= Q.steps.length - 1) {
+    S.log.push({ d: new Date().toISOString().slice(0, 10), mode: Q.mode, n: Q.res.length }); if (S.log.length > 200) S.log.shift(); save();
+    Q.done = true; paint(resultView()); return;
+  }
+  Q.i++; Q.ans = null; Q.hintOpen = false; Q.cur = newCur(curStep()); showQ();
+}
+function goHome() { Q = null; paint(homeView()); }
+
+app.addEventListener('input', e => { if (e.target && e.target.id === 'numin' && Q) { Q.cur.val = e.target.value; const m = document.getElementById('msg'); if (m) m.textContent = ''; } });
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'numin') { e.preventDefault(); submit(false); } });
+app.addEventListener('click', async e => {
+  const hs = e.target.closest && e.target.closest('.hs');
+  if (hs && Q && !locked() && curStep().type === 'hot') { Q.cur.sel = hs.getAttribute('data-id'); applyHot(); const lab = document.getElementById('hotlab'); const r = curStep().regions.find(x => x.id === Q.cur.sel); if (lab && r) lab.textContent = 'Selected: ' + r.label; const m = document.getElementById('msg'); if (m) m.textContent = ''; return; }
+  const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+  const act = b.getAttribute('data-act'), i = parseInt(b.getAttribute('data-i'), 10);
+  switch (act) {
+    case 'mode': S.pref.mode = b.getAttribute('data-v'); save(); paint(homeView(), false); break;
+    case 'len': S.pref.n = parseInt(b.getAttribute('data-v'), 10); save(); paint(homeView(), false); break;
+    case 'start': case 'again': startSession(); break;
+    case 'stats': Q = null; paint(statsView()); break;
+    case 'home': goHome(); break;
+    case 'quit': goHome(); break;
+    case 'pickmc': Q.cur.sel = i; showQ(false); break;
+    case 'pickms': { const set = Q.cur.set, k = set.indexOf(i); if (k >= 0) set.splice(k, 1); else set.push(i); showQ(false); break; }
+    case 'ord': Q.cur.order.push(i); showQ(false); break;
+    case 'unord': Q.cur.order = Q.cur.order.filter(x => x !== i); showQ(false); break;
+    case 'pickmt': Q.cur.map[parseInt(b.getAttribute('data-k'), 10)] = parseInt(b.getAttribute('data-j'), 10); showQ(false); break;
+    case 'hint': Q.hintOpen = true; { const v = (document.getElementById('numin') || {}).value; if (v !== undefined) Q.cur.val = v; } showQ(false); break;
+    case 'submit': submit(false); break;
+    case 'pass': submit(true); break;
+    case 'next': next(); break;
+    case 'toggle': { const n = b.getAttribute('data-t'), t = rec(n); t.flag = !t.flag; t.streak = 0; save(); paint(statsView(), false); break; }
+    case 'copy': { const t = b.getAttribute('data-t') === 'all' ? allText() : sessionText(); const ok = await copyText(t); toast(ok ? 'Copied' : 'Copy failed, select the text below'); const ta = document.getElementById('exp'); if (!ok && ta) { ta.focus(); ta.select(); } break; }
+    case 'reset': if (Q && Q.confirmReset) { S = freshState(); save(); Q = null; paint(statsView()); toast('Progress reset'); } else { Q = { confirmReset: true }; paint(statsView(), false); setTimeout(() => { if (Q && Q.confirmReset) { Q = null; } }, 4000); } break;
+  }
+});
+
+paint(homeView());
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+</script>
+</body>
+</html>
