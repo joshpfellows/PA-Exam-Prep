@@ -776,24 +776,88 @@ const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 
 function freshState() {
   const t = {};
   SEED_FLAGGED.forEach(n => { t[n] = { flag: true, streak: 0, a: 0, c: 0, w: 0, p: 0 }; });
-  return { v: 1, topics: t, seen: {}, log: [], pref: { mode: 'mixed', n: 10 } };
+  return { v: 1, topics: t, seen: {}, log: [], pref: { mode: 'mixed', n: 10 }, sync: freshSync() };
 }
 function loadState() {
-  try { const r = localStorage.getItem(KEY); if (r) { const o = JSON.parse(r); if (o && o.v === 1) return o; } } catch (e) {}
+  try { const r = localStorage.getItem(KEY); if (r) { const o = JSON.parse(r); if (o && o.v === 1) { if (!o.sync || !Array.isArray(o.sync.queue)) o.sync = freshSync(); return o; } } } catch (e) {}
   return freshState();
 }
+function freshSync() { return { url: '', queue: [], last: 0, dev: 'dev-' + Math.random().toString(36).slice(2, 8), err: '' }; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function rec(n) { return S.topics[n] || (S.topics[n] = { flag: false, streak: 0, a: 0, c: 0, w: 0, p: 0 }); }
 
 /* ---------- Bank indexing ---------- */
 STATIC.forEach(it => { it.id = 'q' + hash((it.q || it.title) + it.topic); if (it.subs) it.subs.forEach((s, k) => { s.id = it.id + ':' + k; }); });
-const ALL_TOPICS = (() => {
+const BANKKEY = 'arePAbankv1';
+const DOMS = ['ENV', 'COD', 'REQ'];
+const S1 = (v, max) => (typeof v === 'string' && v.trim() && v.length <= max) ? v.trim() : null;
+function normSub(o, parentTopic, dom) {
+  if (!o || typeof o !== 'object') return null;
+  const type = o.type, topic = S1(o.topic || parentTopic, 80), q = S1(o.q, 700), exp = S1(o.exp, 1500);
+  if (!topic || !q || !exp) return null;
+  const out = { type, topic, domain: DOMS.includes(o.domain) ? o.domain : dom, q, exp };
+  if (o.flag != null) { const f = S1(o.flag, 200); if (!f) return null; out.flag = f; }
+  if (o.hint != null) { const h = S1(o.hint, 400); if (!h) return null; out.hint = h; }
+  const strs = (a, lo, hi, max) => Array.isArray(a) && a.length >= lo && a.length <= hi && a.every(x => S1(x, max)) ? a.map(x => x.trim()) : null;
+  const isInt = (n, hi) => Number.isInteger(n) && n >= 0 && n < hi;
+  if (type === 'mc') {
+    out.opts = strs(o.opts, 2, 5, 250); if (!out.opts || !isInt(o.ans, out.opts.length)) return null; out.ans = o.ans;
+  } else if (type === 'ms') {
+    out.opts = strs(o.opts, 3, 6, 250); if (!out.opts || !Array.isArray(o.ans)) return null;
+    const a = Array.from(new Set(o.ans)); if (a.length < 2 || a.length >= out.opts.length || !a.every(i => isInt(i, out.opts.length))) return null;
+    out.ans = a.sort((x, y) => x - y); out.pick = a.length;
+  } else if (type === 'num') {
+    if (typeof o.ans !== 'number' || !isFinite(o.ans) || typeof o.tol !== 'number' || !isFinite(o.tol) || o.tol < 0) return null;
+    const u = S1(o.unit, 40); if (!u) return null; out.ans = o.ans; out.tol = o.tol; out.unit = u;
+  } else if (type === 'order') {
+    out.items = strs(o.items, 3, 8, 250); if (!out.items) return null;
+  } else if (type === 'match') {
+    out.cats = strs(o.cats, 2, 6, 120); if (!out.cats || !Array.isArray(o.items) || o.items.length < 2 || o.items.length > 8) return null;
+    const it = []; for (const x of o.items) { if (!Array.isArray(x) || !S1(x[0], 250) || !isInt(x[1], out.cats.length)) return null; it.push([x[0].trim(), x[1]]); }
+    out.items = it;
+  } else return null;
+  return out;
+}
+function normRemote(raw) {
+  try {
+    if (!raw || typeof raw.id !== 'string' || typeof raw.json !== 'string' || raw.json.length > 20000) return null;
+    const o = JSON.parse(raw.json); if (!o || typeof o !== 'object') return null;
+    const dom = DOMS.includes(o.domain) ? o.domain : null, topic = S1(o.topic, 80);
+    if (!dom || !topic) return null;
+    const id = 'r' + String(raw.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30); if (id.length < 2) return null;
+    if (o.type === 'case') {
+      const title = S1(o.title, 120), scenario = S1(o.scenario, 1500);
+      if (!title || !scenario || !Array.isArray(o.subs) || o.subs.length < 2 || o.subs.length > 4) return null;
+      const subs = o.subs.map(x => (x && x.type !== 'case') ? normSub(x, topic, dom) : null);
+      if (subs.some(x => !x)) return null;
+      subs.forEach((x, k) => { x.id = id + ':' + k; });
+      return { type: 'case', topic, domain: dom, title, scenario, subs, id, remote: true, raw: { id: raw.id, json: raw.json } };
+    }
+    const it = normSub(o, topic, dom); if (!it) return null;
+    it.id = id; it.remote = true; it.raw = { id: raw.id, json: raw.json };
+    return it;
+  } catch (e) { return null; }
+}
+function normAll(items) {
+  const out = [], ids = new Set();
+  (Array.isArray(items) ? items : []).slice(0, 500).forEach(x => { const n = normRemote(x); if (n && !ids.has(n.id)) { ids.add(n.id); out.push(n); } });
+  return out;
+}
+function loadRemote() { let raw = []; try { raw = JSON.parse(localStorage.getItem(BANKKEY) || '[]'); } catch (e) {} return normAll(raw); }
+let REMOTE = loadRemote();
+const allStatic = () => STATIC.concat(REMOTE);
+const KNOWN_TOPICS = (() => {
   const s = new Set(SEED_FLAGGED);
   STATIC.forEach(it => { s.add(it.topic); if (it.subs) it.subs.forEach(x => s.add(x.topic)); });
   GENS.forEach(g => s.add(g.topic));
-  return Array.from(s).sort();
+  return s;
 })();
-const BANK_COUNT = STATIC.reduce((n, it) => n + (it.subs ? it.subs.length : 1), 0);
+function allTopics() {
+  const s = new Set(KNOWN_TOPICS);
+  REMOTE.forEach(it => { s.add(it.topic); if (it.subs) it.subs.forEach(x => s.add(x.topic)); });
+  return Array.from(s).sort();
+}
+const bankCount = () => allStatic().reduce((n, it) => n + (it.subs ? it.subs.length : 1), 0);
 
 /* ---------- Session building ---------- */
 function stepFrom(it, srcId, extra) {
@@ -803,7 +867,7 @@ function stepFrom(it, srcId, extra) {
 }
 function buildSteps(mode, n) {
   const cands = [];
-  STATIC.forEach(it => cands.push({ kind: 's', it, topic: it.topic, id: it.id, size: it.subs ? it.subs.length : 1 }));
+  allStatic().forEach(it => cands.push({ kind: 's', it, topic: it.topic, id: it.id, size: it.subs ? it.subs.length : 1, remote: !!it.remote }));
   GENS.forEach(g => cands.push({ kind: 'g', g, topic: g.topic, id: 'g:' + g.name, size: 1 }));
   const used = new Set(), topicsUsed = new Set(), steps = [];
   const target = mode === 'cases' ? (n >= 10 ? 6 : 3) : n;
@@ -817,6 +881,7 @@ function buildSteps(mode, n) {
     if (t.flag) w *= 4;
     if (mode === 'fresh') w *= (t.a || 0) === 0 ? 6 : 0.05;
     const seen = S.seen[c.id] || 0;
+    if (c.remote && !seen) w *= 2;
     w *= c.kind === 'g' ? 1 / (1 + 0.1 * seen) : 1 / (1 + 0.7 * seen);
     if (topicsUsed.has(c.topic)) w *= 0.15;
     return w;
@@ -850,15 +915,100 @@ function flaggedList() { return Object.keys(S.topics).filter(k => S.topics[k].fl
 function homeView() {
   const fl = flaggedList(), attempted = Object.keys(S.topics).filter(k => S.topics[k].a > 0).length;
   const mp = S.pref.mode, np = S.pref.n;
-  let h = `<h1>ARE PA practice</h1><p class="sub">Programming and Analysis. Works with no signal. ${BANK_COUNT} written questions plus ${GENS.length} calculation generators.</p>
-  <div class="stat"><div><b>${fl.length}</b><span>flagged topics</span></div><div><b>${attempted}</b><span>of ${ALL_TOPICS.length} topics tried</span></div><div><b>${S.log.length}</b><span>sessions</span></div></div>
+  let h = `<h1>ARE PA practice</h1><p class="sub">Programming and Analysis. Works with no signal. ${bankCount()} written questions plus ${GENS.length} calculation generators.</p>
+  <div class="stat"><div><b>${fl.length}</b><span>flagged topics</span></div><div><b>${attempted}</b><span>of ${allTopics().length} topics tried</span></div><div><b>${S.log.length}</b><span>sessions</span></div></div>
   <h2>Session type</h2><div class="modes">`;
   Object.keys(MODES).forEach(k => { h += `<button class="opt ${mp === k ? 'sel' : ''}" data-act="mode" data-v="${k}"><span><b>${MODES[k][0]}</b><br><small>${MODES[k][1]}</small></span></button>`; });
   h += `</div><h2>Length</h2><div class="seg"><button class="opt ${np === 5 ? 'sel' : ''}" data-act="len" data-v="5">5 questions</button><button class="opt ${np === 10 ? 'sel' : ''}" data-act="len" data-v="10">10 questions</button></div>
   <button class="btn pri" data-act="start" style="margin-top:18px">Start</button>
   <button class="btn" data-act="stats">Topics and progress</button>
+  <div class="card" id="syncstat">${syncCardHTML()}</div>
   <p class="sub">Progress is saved on this device. Every question has an "I don't know / pass" button, which flags the topic instead of guessing. A topic comes off your flagged list after two correct answers in a row.</p>`;
   return h;
+}
+
+/* ---------- Sync ---------- */
+let syncing = false;
+function syncOK(u) { return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u); }
+function ago(t) { if (!t) return 'never'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+function syncLine() {
+  const y = S.sync;
+  if (!y.url) return 'Not connected.';
+  let t = 'Last synced ' + ago(y.last) + '. ' + y.queue.length + ' session(s) waiting.';
+  if (REMOTE.length) t += ' ' + REMOTE.length + ' question(s) from Claude.';
+  if (syncing) t = 'Syncing...';
+  else if (y.err) t += ' Last problem: ' + y.err;
+  return t;
+}
+function syncCardHTML() {
+  return `<b>Sync with Claude</b><p class="sub">${esc(syncLine())}</p><button class="btn" data-act="syncview">${S.sync.url ? 'Sync settings' : 'Set up sync'}</button>`;
+}
+function refreshSyncUI() {
+  const a = document.getElementById('syncstat'); if (a) a.innerHTML = syncCardHTML();
+  const b = document.getElementById('syncline'); if (b) b.textContent = syncLine();
+}
+function syncView() {
+  const y = S.sync;
+  return `<div class="top"><button class="link" data-act="home">Back</button><div class="prog">Sync</div></div>
+  <p class="sub">Paste the web app link from your Google Apps Script. Sessions upload when you have signal, and new questions from Claude download. Without signal everything still works and uploads later.</p>
+  <input class="num" id="syncurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(y.url)}" style="font-size:15px">
+  <div class="msg" id="syncmsg"></div>
+  <button class="btn pri" data-act="syncsave">Save link</button>
+  <button class="btn" data-act="syncnow" ${y.url ? '' : 'disabled'}>Sync now</button>
+  <button class="btn" data-act="syncrestore" ${y.url ? '' : 'disabled'}>Restore flags from sheet</button>
+  <p class="sub" id="syncline">${esc(syncLine())}</p>
+  <button class="btn ghost" data-act="syncoff" ${y.url ? '' : 'disabled'}>Disconnect</button>`;
+}
+function setMsg(t) { const m = document.getElementById('syncmsg'); if (m) m.textContent = t; }
+async function jfetch(url, opt) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+  try { return await fetch(url, Object.assign({ signal: ctl.signal, redirect: 'follow' }, opt || {})); } finally { clearTimeout(tm); }
+}
+const qs = (u, a) => u + (u.indexOf('?') < 0 ? '?' : '&') + 'action=' + a + '&t=' + Date.now();
+async function getJSON(a) {
+  const r = await jfetch(qs(S.sync.url, a));
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(); if (!j || j.ok !== true) throw new Error((j && j.error) || 'bad reply'); return j;
+}
+function topicSnapshot() {
+  return Object.keys(S.topics).sort().map(n => { const t = S.topics[n]; return { topic: n, flagged: !!t.flag, correct: t.c, wrong: t.w, passed: t.p, attempts: t.a, streak: t.streak }; });
+}
+async function postJob(job) {
+  const body = JSON.stringify(Object.assign({ action: 'sync', dev: S.sync.dev, topics: topicSnapshot() }, job));
+  await jfetch(S.sync.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+  const st = await getJSON('status');
+  if (st.lastSid !== job.sid) throw new Error('not confirmed');
+}
+async function pullBank() {
+  const j = await getJSON('bank');
+  const items = normAll((j.items || []).map(x => ({ id: x.id, json: x.json })));
+  REMOTE = items;
+  try { localStorage.setItem(BANKKEY, JSON.stringify(items.map(x => x.raw))); } catch (e) {}
+}
+function enqueue(job) { S.sync.queue.push(job); if (S.sync.queue.length > 60) S.sync.queue.shift(); save(); }
+async function syncNow(manual) {
+  const y = S.sync; if (!y.url || syncing) return false;
+  if (!navigator.onLine && !manual) return false;
+  syncing = true; refreshSyncUI();
+  let ok = false;
+  try {
+    if (manual && !y.queue.length) enqueue({ sid: 'snap-' + Date.now().toString(36), date: new Date().toISOString(), mode: 'snapshot', results: [] });
+    while (y.queue.length) { await postJob(y.queue[0]); y.queue.shift(); save(); }
+    await pullBank();
+    y.last = Date.now(); y.err = ''; ok = true;
+  } catch (e) { y.err = (e && e.name === 'AbortError') ? 'timed out' : 'could not reach the sheet (will retry)'; }
+  syncing = false; save(); refreshSyncUI();
+  return ok;
+}
+async function restoreFlags() {
+  const j = await getJSON('topics');
+  let n = 0;
+  (j.topics || []).forEach(t => {
+    if (typeof t.topic !== 'string' || t.topic.length > 120) return;
+    const r = rec(t.topic); r.flag = !!t.flagged; r.streak = 0; n++;
+    if (!r.a && Number.isFinite(+t.attempts)) { r.a = +t.attempts || 0; r.c = +t.correct || 0; r.w = +t.wrong || 0; r.p = +t.passed || 0; }
+  });
+  save(); return n;
 }
 
 /* ---------- Question rendering ---------- */
@@ -990,7 +1140,7 @@ function record(s, res) {
   if (res === 'c') { t.c++; t.streak++; if (t.streak >= 2) t.flag = false; }
   else { if (res === 'w') t.w++; else t.p++; t.streak = 0; t.flag = true; }
   S.seen[s.srcId] = (S.seen[s.srcId] || 0) + 1;
-  Q.res.push({ topic: s.topic, res });
+  Q.res.push({ topic: s.topic, res, qid: s.srcId });
   save();
 }
 function newCur(s) {
@@ -1017,7 +1167,7 @@ function resultView() {
 
 /* ---------- Stats ---------- */
 function statsView() {
-  const names = ALL_TOPICS.map(n => [n, S.topics[n] || { flag: false, a: 0, c: 0, w: 0, p: 0 }]);
+  const names = allTopics().map(n => [n, S.topics[n] || { flag: false, a: 0, c: 0, w: 0, p: 0 }]);
   const fl = names.filter(x => x[1].flag), seen = names.filter(x => !x[1].flag && x[1].a > 0), fresh = names.filter(x => !x[1].flag && !x[1].a);
   const row = (n, t) => `<button class="trow" data-act="toggle" data-t="${esc(n)}"><span>${esc(n)}<br><small>${t.a ? `${t.c} correct, ${t.w} wrong, ${t.p} passed` : 'not attempted'}</small></span><span class="pill ${t.flag ? 'f' : t.a ? 'g' : 'n'}">${t.flag ? 'Flagged' : t.a ? 'OK' : 'New'}</span></button>`;
   let h = `<div class="top"><button class="link" data-act="home">Back</button><div class="prog">Topics and progress</div></div><p class="sub">Tap a topic to flag or unflag it by hand.</p>`;
@@ -1030,7 +1180,7 @@ function statsView() {
 }
 function allText() {
   const fl = flaggedList(), g = names => names.length ? names.join('; ') : 'none';
-  const tried = ALL_TOPICS.filter(n => S.topics[n] && S.topics[n].a > 0 && !S.topics[n].flag);
+  const tried = allTopics().filter(n => S.topics[n] && S.topics[n].a > 0 && !S.topics[n].flag);
   return `ARE PA offline progress (${new Date().toISOString().slice(0, 10)}, ${S.log.length} sessions). Flagged (${fl.length}): ${g(fl)}. Attempted and in good shape (${tried.length}): ${g(tried)}. Please sync my flagged list to this.`;
 }
 async function copyText(t) {
@@ -1061,6 +1211,7 @@ function submit(pass) {
 function next() {
   if (Q.i >= Q.steps.length - 1) {
     S.log.push({ d: new Date().toISOString().slice(0, 10), mode: Q.mode, n: Q.res.length }); if (S.log.length > 200) S.log.shift(); save();
+    if (S.sync.url) { enqueue({ sid: 's' + Date.now().toString(36) + hash(String(Math.random())), date: new Date().toISOString(), mode: Q.mode, results: Q.res.map(x => ({ topic: x.topic, res: x.res, qid: x.qid })) }); syncNow(false); }
     Q.done = true; paint(resultView()); return;
   }
   Q.i++; Q.ans = null; Q.hintOpen = false; Q.cur = newCur(curStep()); showQ();
@@ -1078,6 +1229,11 @@ app.addEventListener('click', async e => {
     case 'mode': S.pref.mode = b.getAttribute('data-v'); save(); paint(homeView(), false); break;
     case 'len': S.pref.n = parseInt(b.getAttribute('data-v'), 10); save(); paint(homeView(), false); break;
     case 'start': case 'again': startSession(); break;
+    case 'syncview': Q = null; paint(syncView()); break;
+    case 'syncsave': { const u = (document.getElementById('syncurl').value || '').trim(); if (u && !syncOK(u)) { setMsg('That does not look like a Google Apps Script web app link (it should start with https://script.google.com/).'); break; } S.sync.url = u; S.sync.err = ''; save(); paint(syncView(), false); if (u) { setMsg('Saved. Syncing...'); const ok = await syncNow(true); paint(syncView(), false); setMsg(ok ? 'Connected and synced.' : 'Saved, but could not reach the sheet yet: ' + S.sync.err); } break; }
+    case 'syncnow': { setMsg('Syncing...'); const ok = await syncNow(true); setMsg(ok ? 'Synced.' : 'Could not sync: ' + S.sync.err); break; }
+    case 'syncrestore': { try { setMsg('Restoring...'); const n = await restoreFlags(); setMsg('Restored ' + n + ' topics from the sheet.'); } catch (e) { setMsg('Could not restore: ' + (e && e.message)); } break; }
+    case 'syncoff': S.sync.url = ''; S.sync.queue = []; S.sync.err = ''; save(); paint(syncView(), false); break;
     case 'stats': Q = null; paint(statsView()); break;
     case 'home': goHome(); break;
     case 'quit': goHome(); break;
@@ -1096,8 +1252,10 @@ app.addEventListener('click', async e => {
   }
 });
 
+window.addEventListener('online', () => { syncNow(false); });
 paint(homeView());
-if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+syncNow(false);
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) { var hadSW = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(function () {}); navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadSW) toast('Updated. Close and reopen the app for the new version.'); }); }
 </script>
 </body>
 </html>
