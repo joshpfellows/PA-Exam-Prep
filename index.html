@@ -779,10 +779,10 @@ function freshState() {
   return { v: 1, topics: t, seen: {}, log: [], pref: { mode: 'mixed', n: 10 }, sync: freshSync() };
 }
 function loadState() {
-  try { const r = localStorage.getItem(KEY); if (r) { const o = JSON.parse(r); if (o && o.v === 1) { if (!o.sync || !Array.isArray(o.sync.queue)) o.sync = freshSync(); return o; } } } catch (e) {}
+  try { const r = localStorage.getItem(KEY); if (r) { const o = JSON.parse(r); if (o && o.v === 1) { if (!o.sync || !Array.isArray(o.sync.queue)) o.sync = freshSync(); if (o.sync.based === undefined) o.sync.based = !!o.sync.url; return o; } } } catch (e) {}
   return freshState();
 }
-function freshSync() { return { url: '', queue: [], last: 0, dev: 'dev-' + Math.random().toString(36).slice(2, 8), err: '' }; }
+function freshSync() { return { url: '', queue: [], based: false, last: 0, dev: 'dev-' + Math.random().toString(36).slice(2, 8), err: '' }; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function rec(n) { return S.topics[n] || (S.topics[n] = { flag: false, streak: 0, a: 0, c: 0, w: 0, p: 0 }); }
 
@@ -955,7 +955,7 @@ function syncView() {
   <div class="msg" id="syncmsg"></div>
   <button class="btn pri" data-act="syncsave">Save link</button>
   <button class="btn" data-act="syncnow" ${y.url ? '' : 'disabled'}>Sync now</button>
-  <button class="btn" data-act="syncrestore" ${y.url ? '' : 'disabled'}>Restore flags from sheet</button>
+  <button class="btn" data-act="syncrestore" ${y.url ? '' : 'disabled'}>Refresh from sheet</button>
   <p class="sub" id="syncline">${esc(syncLine())}</p>
   <button class="btn ghost" data-act="syncoff" ${y.url ? '' : 'disabled'}>Disconnect</button>`;
 }
@@ -970,11 +970,29 @@ async function getJSON(a) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json(); if (!j || j.ok !== true) throw new Error((j && j.error) || 'bad reply'); return j;
 }
-function topicSnapshot() {
-  return Object.keys(S.topics).sort().map(n => { const t = S.topics[n]; return { topic: n, flagged: !!t.flag, correct: t.c, wrong: t.w, passed: t.p, attempts: t.a, streak: t.streak }; });
+const SEEDSET = new Set(SEED_FLAGGED);
+// Replays a topic's local history as results so the sheet can rebuild the same flag state.
+function baselineJobs() {
+  const res = [];
+  Object.keys(S.topics).forEach(n => {
+    const t = S.topics[n]; if (!t || !(t.a > 0)) return;
+    const seq = [];
+    const pre = Math.max(0, (t.c || 0) - (t.streak || 0));
+    for (let i = 0; i < pre; i++) seq.push('c');
+    for (let i = 0; i < (t.w || 0); i++) seq.push('w');
+    for (let i = 0; i < (t.p || 0); i++) seq.push('p');
+    for (let i = 0; i < Math.min(t.streak || 0, t.c || 0); i++) seq.push('c');
+    let flag = SEEDSET.has(n), streak = 0;
+    seq.forEach(r => { if (r === 'c') { streak++; if (streak >= 2) flag = false; } else { streak = 0; flag = true; } });
+    if (flag !== !!t.flag) seq.push(t.flag ? 'f' : 'u');
+    seq.forEach(r => res.push({ topic: n, res: r, qid: 'baseline' }));
+  });
+  const jobs = [];
+  for (let i = 0; i < res.length; i += 300) jobs.push({ sid: 'base-' + S.sync.dev + '-' + (i / 300), date: '2000-01-01T00:00:00.000Z', mode: 'baseline', results: res.slice(i, i + 300) });
+  return jobs;
 }
 async function postJob(job) {
-  const body = JSON.stringify(Object.assign({ action: 'sync', dev: S.sync.dev, topics: topicSnapshot() }, job));
+  const body = JSON.stringify(Object.assign({ action: 'sync', dev: S.sync.dev }, job));
   await jfetch(S.sync.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
   const st = await getJSON('status');
   if (st.lastSid !== job.sid) throw new Error('not confirmed');
@@ -992,21 +1010,24 @@ async function syncNow(manual) {
   syncing = true; refreshSyncUI();
   let ok = false;
   try {
+    if (!y.based) { baselineJobs().reverse().forEach(j => y.queue.unshift(j)); y.based = true; save(); }
     if (manual && !y.queue.length) enqueue({ sid: 'snap-' + Date.now().toString(36), date: new Date().toISOString(), mode: 'snapshot', results: [] });
     while (y.queue.length) { await postJob(y.queue[0]); y.queue.shift(); save(); }
     await pullBank();
+    await adoptTopics();
     y.last = Date.now(); y.err = ''; ok = true;
   } catch (e) { y.err = (e && e.name === 'AbortError') ? 'timed out' : 'could not reach the sheet (will retry)'; }
   syncing = false; save(); refreshSyncUI();
   return ok;
 }
-async function restoreFlags() {
+// The sheet rebuilds topic state from the full history of every device, so adopting it never loses progress.
+async function adoptTopics() {
   const j = await getJSON('topics');
   let n = 0;
   (j.topics || []).forEach(t => {
-    if (typeof t.topic !== 'string' || t.topic.length > 120) return;
-    const r = rec(t.topic); r.flag = !!t.flagged; r.streak = 0; n++;
-    if (!r.a && Number.isFinite(+t.attempts)) { r.a = +t.attempts || 0; r.c = +t.correct || 0; r.w = +t.wrong || 0; r.p = +t.passed || 0; }
+    if (typeof t.topic !== 'string' || !t.topic || t.topic.length > 120) return;
+    const r = rec(t.topic), num = v => Math.max(0, Math.round(+v) || 0);
+    r.flag = !!t.flagged; r.streak = num(t.streak); r.a = num(t.attempts); r.c = num(t.correct); r.w = num(t.wrong); r.p = num(t.passed); n++;
   });
   save(); return n;
 }
@@ -1232,7 +1253,7 @@ app.addEventListener('click', async e => {
     case 'syncview': Q = null; paint(syncView()); break;
     case 'syncsave': { const u = (document.getElementById('syncurl').value || '').trim(); if (u && !syncOK(u)) { setMsg('That does not look like a Google Apps Script web app link (it should start with https://script.google.com/).'); break; } S.sync.url = u; S.sync.err = ''; save(); paint(syncView(), false); if (u) { setMsg('Saved. Syncing...'); const ok = await syncNow(true); paint(syncView(), false); setMsg(ok ? 'Connected and synced.' : 'Saved, but could not reach the sheet yet: ' + S.sync.err); } break; }
     case 'syncnow': { setMsg('Syncing...'); const ok = await syncNow(true); setMsg(ok ? 'Synced.' : 'Could not sync: ' + S.sync.err); break; }
-    case 'syncrestore': { try { setMsg('Restoring...'); const n = await restoreFlags(); setMsg('Restored ' + n + ' topics from the sheet.'); } catch (e) { setMsg('Could not restore: ' + (e && e.message)); } break; }
+    case 'syncrestore': { try { setMsg('Restoring...'); const n = await adoptTopics(); setMsg('Restored ' + n + ' topics from the sheet.'); } catch (e) { setMsg('Could not restore: ' + (e && e.message)); } break; }
     case 'syncoff': S.sync.url = ''; S.sync.queue = []; S.sync.err = ''; save(); paint(syncView(), false); break;
     case 'stats': Q = null; paint(statsView()); break;
     case 'home': goHome(); break;
@@ -1246,7 +1267,7 @@ app.addEventListener('click', async e => {
     case 'submit': submit(false); break;
     case 'pass': submit(true); break;
     case 'next': next(); break;
-    case 'toggle': { const n = b.getAttribute('data-t'), t = rec(n); t.flag = !t.flag; t.streak = 0; save(); paint(statsView(), false); break; }
+    case 'toggle': { const n = b.getAttribute('data-t'), t = rec(n); t.flag = !t.flag; t.streak = 0; save(); if (S.sync.url) { enqueue({ sid: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), mode: 'manual', results: [{ topic: n, res: t.flag ? 'f' : 'u', qid: 'manual' }] }); syncNow(false); } paint(statsView(), false); break; }
     case 'copy': { const t = b.getAttribute('data-t') === 'all' ? allText() : sessionText(); const ok = await copyText(t); toast(ok ? 'Copied' : 'Copy failed, select the text below'); const ta = document.getElementById('exp'); if (!ok && ta) { ta.focus(); ta.select(); } break; }
     case 'reset': if (Q && Q.confirmReset) { S = freshState(); save(); Q = null; paint(statsView()); toast('Progress reset'); } else { Q = { confirmReset: true }; paint(statsView(), false); setTimeout(() => { if (Q && Q.confirmReset) { Q = null; } }, 4000); } break;
   }
